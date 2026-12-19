@@ -318,22 +318,26 @@ function render(){
   $("date").textContent=new Date(data.date+"T00:00:00+09:00").toLocaleDateString("ja-JP",{month:"long",day:"numeric",weekday:"long"});
   const b=$("brief");b.hidden=!data.brief;$("briefText").textContent=data.brief||"";
   renderPins();renderChips();renderList();renderSkills();renderPlan();renderStocks();
-  $("foot").textContent=data.updatedAt?`最終更新 ${data.updatedAt} ・ 毎朝8:00ごろ更新`:"";
+  $("foot").textContent=data.updatedAt?`最終更新 ${data.updatedAt} ・ 毎朝8:00ごろ自動更新 ・ ↻で手動更新`:"";
 }
 async function load(){
   $("rf").classList.add("spin");
   try{
     let d=JSON.parse($("news-data").textContent);
-    if(!d.items.length||$("rf").dataset.re){ // 埋め込みが空なら news.json を読む(別アプリ版)
-      try{const r=await fetch("news.json?t="+Date.now());if(r.ok){const j=await r.json();if(j.items)d=Object.assign(d,j)}}catch(e){}
+    const manual=!!$("rf").dataset.re;let ok=false;
+    if(!d.items.length||manual){ // 埋め込みが空、または手動更新なら news.json を読む
+      try{const r=await fetch("news.json?t="+Date.now(),{cache:"no-store"});if(r.ok){const j=await r.json();if(j.items||j.quotes||j.skills){d=Object.assign(d,j);ok=true}}}catch(e){}
     }
+    const prev=data&&data.updatedAt+"|"+data.date;
     data=d;render();
+    if(manual){const same=prev===(d.updatedAt+"|"+d.date);toast(!ok?"通信できませんでした。表示中のデータのままです":same?"すでに最新です(最終更新 "+(d.updatedAt||"—")+")":"最新のデータに更新しました")}
   }catch(e){$("main").innerHTML='<div class="empty">読み込めませんでした。<br>通信状況を確認して、右上の更新ボタンを押してください。</div>'}
   setTimeout(()=>$("rf").classList.remove("spin"),400);
 }
 $("chips").addEventListener("click",e=>{const b=e.target.closest(".chip");if(b)setFilter(b.dataset.id)});
 $("main").addEventListener("click",e=>{const a=e.target.closest(".card");if(a){markRead(a.dataset.u);a.classList.add("read")}});
 $("rf").addEventListener("click",()=>{$("rf").dataset.re=1;load()});
+addEventListener("visibilitychange",()=>{if(!document.hidden&&data&&data.date!==new Date(Date.now()+324e5).toISOString().slice(0,10)){$("rf").dataset.re=1;load();delete $("rf").dataset.re}});
 // 横スワイプで分野を切り替え
 let sx=0,sy=0;
 $("main").addEventListener("touchstart",e=>{sx=e.touches[0].clientX;sy=e.touches[0].clientY},{passive:true});
