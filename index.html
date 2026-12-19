@@ -63,10 +63,10 @@ h1{margin:0;font-size:30px;line-height:1.1;font-weight:800;letter-spacing:-.03em
     <div><p class="date" id="date">&nbsp;</p><h1>朝のニュース</h1></div>
     <button class="rf" id="rf" aria-label="更新"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7"/><path d="M21 4v5h-5"/></svg></button>
   </div>
-  <div class="seg" id="seg" role="tablist"><i></i><button data-t="news" role="tab">ニュース</button><button data-t="skills" role="tab">スキル<em id="segDot" hidden></em></button></div>
+  <div class="seg" id="seg" role="tablist"><i></i><button data-t="news" role="tab">ニュース</button><button data-t="skills" role="tab">スキル<em id="segDot" hidden></em></button><button data-t="stocks" role="tab">株価</button></div>
+  <div class="idx" id="pins" hidden></div>
   <div class="plan" id="plan" hidden></div>
-  <div id="newsTop"><section class="brief" id="brief" hidden><b>今日のポイント</b><p id="briefText"></p></section>
-  <div class="idx" id="idx" hidden></div></div>
+  <div id="newsTop"><section class="brief" id="brief" hidden><b>今日のポイント</b><p id="briefText"></p></section></div>
 </header>
 
 <style>
@@ -118,14 +118,18 @@ footer{text-align:center;color:var(--faint);font-size:11.5px;padding:18px 0 calc
 </style>
 
 <style>
-.seg{position:relative;display:grid;grid-template-columns:1fr 1fr;margin:16px 0 0;padding:4px;border-radius:15px;background:var(--chip)}
-.seg i{position:absolute;top:4px;bottom:4px;left:4px;width:calc(50% - 4px);border-radius:11px;background:var(--surface);box-shadow:0 1px 3px rgba(0,0,0,.12);transition:transform .3s var(--ease)}
+.seg{position:relative;display:grid;grid-template-columns:repeat(3,1fr);margin:16px 0 0;padding:4px;border-radius:15px;background:var(--chip)}
+.seg i{position:absolute;top:4px;bottom:4px;left:4px;width:calc((100% - 8px)/3);border-radius:11px;background:var(--surface);box-shadow:0 1px 3px rgba(0,0,0,.12);transition:transform .3s var(--ease)}
 body[data-tab=skills] .seg i{transform:translateX(100%)}
+body[data-tab=stocks] .seg i{transform:translateX(200%)}
 .seg button{position:relative;z-index:1;border:0;background:none;color:var(--sub);font:800 14px/1 inherit;padding:11px 0;cursor:pointer;transition:color .2s}
 .seg button[aria-selected=true]{color:var(--text)}
 .seg em{display:inline-block;width:7px;height:7px;border-radius:50%;background:#f76707;margin-left:6px;vertical-align:2px}
-body[data-tab=skills] #newsTop,body[data-tab=skills] #barNews,body[data-tab=skills] #main{display:none}
-body[data-tab=news] #vSkill{display:none}
+body:not([data-tab=news]) #newsTop,body:not([data-tab=news]) #barNews,body:not([data-tab=news]) #main{display:none}
+body:not([data-tab=skills]) #vSkill{display:none}
+body:not([data-tab=stocks]) #vStocks{display:none}
+body[data-tab=stocks] #plan{display:none}
+.ix{cursor:pointer}
 
 /* スキルタブ */
 .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;padding:16px 16px 0}
@@ -202,11 +206,61 @@ details.ar summary::-webkit-details-marker{display:none}
   <div class="bar" id="barSkill" style="margin-top:10px"><nav class="chips wrap" id="skChips" aria-label="スキル分類で絞り込み"></nav></div>
   <div id="arch"></div>
 </section>
+<style>
+.pickbtn{border:0;border-radius:999px;padding:9px 14px;background:var(--text);color:var(--bg);font:800 13px/1 inherit;cursor:pointer;transition:transform .12s}
+.pickbtn:active{transform:scale(.95)}
+.asof{margin:6px 20px 0;font-size:12px;color:var(--sub);line-height:1.6}
+.qg{padding:20px 20px 8px;font-size:12px;font-weight:800;letter-spacing:.06em;color:var(--faint)}
+.ql{display:grid;gap:10px;padding:0 16px}
+.q{display:flex;align-items:center;gap:12px;background:var(--surface);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow);padding:13px 12px 13px 16px}
+.qn{min-width:0;flex:1}
+.qn b{display:block;font-size:15px;font-weight:750;letter-spacing:-.01em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.qn span{font-size:11.5px;color:var(--sub);font-weight:600}
+.qp{text-align:right;font-variant-numeric:tabular-nums}
+.qp b{display:block;font-size:18px;font-weight:800;letter-spacing:-.02em}
+.qp b small{font-size:11px;color:var(--sub);font-weight:700;margin-left:2px}
+.qp .c{font-size:12.5px;font-weight:700}
+.qp .c.up{color:var(--up)}.qp .c.dn{color:var(--down)}.qp .c.fl,.qp .c.na{color:var(--sub)}
+.pin{flex:none;width:36px;height:36px;border:0;border-radius:50%;background:var(--chip);color:var(--faint);display:grid;place-items:center;cursor:pointer;transition:transform .12s,background .2s,color .2s}
+.pin:active{transform:scale(.9)}
+.pin.on{background:#f08c00;color:#fff}
+.disc{margin:22px 24px 0;font-size:11.5px;line-height:1.7;color:var(--faint)}
+.toast{position:fixed;left:50%;bottom:calc(28px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(20px);background:var(--text);color:var(--bg);font-size:13px;font-weight:700;padding:11px 16px;border-radius:999px;opacity:0;pointer-events:none;transition:all .3s var(--ease);z-index:60;white-space:nowrap}
+.toast.on{opacity:1;transform:translateX(-50%)}
+.sheet{position:fixed;inset:0;z-index:50}
+.sheet-bg{position:absolute;inset:0;background:rgba(5,7,12,.5);animation:fadeb .2s}
+@keyframes fadeb{from{opacity:0}}
+.panel{position:absolute;left:0;right:0;bottom:0;max-width:680px;margin:0 auto;height:86%;display:flex;flex-direction:column;background:var(--bg);border-radius:26px 26px 0 0;box-shadow:0 -10px 40px rgba(0,0,0,.25);animation:up .32s var(--ease)}
+@keyframes up{from{transform:translateY(40px);opacity:0}}
+.ph{display:flex;align-items:center;justify-content:space-between;padding:18px 20px 8px}
+.ph h3{margin:0;font-size:18px;font-weight:800}
+.done{border:0;border-radius:999px;padding:9px 16px;background:var(--text);color:var(--bg);font:800 13px/1 inherit;cursor:pointer}
+.srch{margin:6px 16px 4px;padding:12px 14px;border-radius:14px;border:1px solid var(--line);background:var(--surface);color:var(--text);font:600 15px/1 inherit;outline:none}
+.pnote{margin:6px 20px 0;font-size:12px;color:var(--sub);line-height:1.6}
+.pbody{flex:1;overflow-y:auto;padding:4px 0 calc(24px + env(safe-area-inset-bottom))}
+.pk{display:flex;align-items:center;gap:12px;margin:0 16px 8px;padding:12px 14px;background:var(--surface);border:1px solid var(--line);border-radius:14px;cursor:pointer}
+.pk div{flex:1;min-width:0}.pk b{font-size:14.5px;font-weight:750}.pk span{margin-left:8px;font-size:11.5px;color:var(--sub);font-weight:600}
+.pk input{appearance:none;-webkit-appearance:none;flex:none;width:24px;height:24px;border-radius:8px;border:2px solid var(--chip);background:var(--surface);display:grid;place-items:center;cursor:pointer;margin:0;transition:all .15s}
+.pk input:checked{background:#2f9e44;border-color:#2f9e44}
+.pk input:checked::after{content:"✓";color:#fff;font-size:14px;font-weight:800}
+</style>
+<section class="wrap" id="vStocks">
+  <div class="sh" style="padding-top:20px"><h3>ウォッチリスト</h3><button class="pickbtn" id="pick">＋ 銘柄を選ぶ</button></div>
+  <p class="asof" id="asof"></p>
+  <div id="watch"></div>
+  <p class="disc">価格は直近の営業日の終値などをもとにした参考値で、リアルタイムではありません。確認できなかった銘柄は「—」と表示します。投資の判断には、必ず取引所・証券会社の公式情報を確認してください。</p>
+</section>
+<div class="sheet" id="sheet" hidden><div class="sheet-bg" id="sheetBg"></div>
+  <div class="panel"><div class="ph"><h3>銘柄を選ぶ</h3><button class="done" id="sheetDone">完了</button></div>
+  <input class="srch" id="srch" type="search" placeholder="銘柄名・コードで検索" autocomplete="off">
+  <p class="pnote">チェックした銘柄が「株価」タブに並びます。★マークで「常に表示」に固定した銘柄は、どのタブでも画面上部に表示されます(最大6つ)。</p>
+  <div class="pbody" id="pbody"></div></div></div>
+<div class="toast" id="toast"></div>
 <main class="wrap" id="main"><div class="sk"></div><div class="sk"></div><div class="sk"></div></main>
 <footer id="foot"></footer>
 
 <script id="news-data" type="application/json">
-{"date": "2026-12-19", "updatedAt": "", "brief": "", "indices": [], "categories": [{"id": "politics", "label": "政治", "color": "#f76707"}, {"id": "economy", "label": "経済", "color": "#2f9e44"}, {"id": "markets", "label": "株価指数", "color": "#1c7ed6"}, {"id": "geopolitics", "label": "地政学", "color": "#e03131"}, {"id": "semis", "label": "半導体・技術", "color": "#7048e8"}, {"id": "top", "label": "注目", "color": "#868e96"}], "items": [], "skillCategories": [{"id": "issue", "label": "論点・仮説思考", "color": "#f76707"}, {"id": "comm", "label": "伝える技術", "color": "#1c7ed6"}, {"id": "client", "label": "クライアント対応", "color": "#2f9e44"}, {"id": "team", "label": "チーム運営・育成", "color": "#7048e8"}, {"id": "pm", "label": "プロジェクト管理", "color": "#e03131"}, {"id": "biz", "label": "案件開拓・提案", "color": "#c2255c"}, {"id": "fin", "label": "数字・財務", "color": "#0c8599"}, {"id": "know", "label": "業界・テーマ知識", "color": "#868e96"}], "skills": [{"date": "2026-12-19", "category": "issue", "level": "シニア", "title": "最初の1週間で「解くべき問い」を合意する(イシュー設計)", "summary": "分析量を増やす前に、意思決定者が本当に決めたいことを一文の問いに落とし、成功条件と合わせて合意する。ここが曖昧だと、後工程で手戻りが最も大きくなる。", "background": "プロジェクトがうまくいかなかった原因をさかのぼると、分析の質ではなく「何を決めるための分析か」が曖昧だったことに行き着くことが多い。シニアになるほど、自分で分析を作る役割から、クライアントの意思決定そのものを設計する役割に重心が移る。最初の1週間で問いを合意できれば、その後の数か月の手戻りを大きく減らせる。逆に曖昧なまま進めると、中間報告で「聞きたかったのはこれではない」と言われ、期待値の再調整に時間を使うことになる。", "points": ["問いは、選んで答えられる形にする。「市場動向を調べる」は作業であって問いではない。「A案とB案のどちらを来期の重点にすべきか」のように、答えが「選ぶ」形になっていれば、分析の終点がはっきりする。", "意思決定者・期限・判断基準をセットにする。誰が、いつまでに、何が示されれば決められるのかを書き出す。判断基準が曖昧だと、結果が出たあとに基準が動きやすい。", "スコープ外を明文化する。今回扱わないことを先に言っておくと、後から範囲が広がるのを防げる。合意した内容は口頭だけでなく、1枚のメモにして共有する。", "問いは固定せず、更新履歴を残す。分析で新しい事実が出れば問いが変わるのは自然なこと。問題なのは、変わったことを共有せずに進めること。"], "case": "【架空の例】製造業のクライアントから「海外市場の調査をしてほしい」と依頼された。そのまま調査に入らず、「来期の海外投資は、A地域とB地域のどちらを優先すべきか」という問いに言い換えて、役員と合意した。判断基準は、3年後の収益見込み、参入コスト、既存拠点との相乗効果の3つ。その結果、調査項目は当初の半分に絞られ、中間報告は「この基準ならA地域が優位」という議論から始められた。", "pitfalls": ["「調べる」「検討する」など、動詞が作業のままの問い。", "問いを自分一人で決め、実際に決める人の合意を取らない。", "合意後に問いが変わったのに、記録せずに進める。"], "steps": ["依頼内容を、「〜すべきか」「AとBのどちらか」という1行の問い文に書き換える。", "意思決定者・期限・判断基準(2〜3個)を書き出す。", "今回やらないこと(スコープ外)を3つ書く。", "初回の打ち合わせで、1枚のメモにして確認する。", "週次で「この問いは今も有効か」を見直す。"], "check": ["いま担当している案件の問いを、1文で言えるか。", "その問いに「Yes/No」か「AかB」で答えられるか。", "誰が何を見れば決められるのか、クライアントと合意しているか。"], "action": "いま担当している案件で、1行の問い文と判断基準を3つ書き出し、次の定例でクライアントに確認する。", "framework": "SCQA(状況・複雑化・問い・答え)で問いを整理する"}], "targetMin": 45}
+{"date": "2026-12-19", "updatedAt": "", "brief": "", "categories": [{"id": "politics", "label": "政治", "color": "#f76707"}, {"id": "economy", "label": "経済", "color": "#2f9e44"}, {"id": "markets", "label": "株価指数", "color": "#1c7ed6"}, {"id": "geopolitics", "label": "地政学", "color": "#e03131"}, {"id": "semis", "label": "半導体・技術", "color": "#7048e8"}, {"id": "ai", "label": "AI", "color": "#12b886"}, {"id": "top", "label": "注目", "color": "#868e96"}], "items": [], "skillCategories": [{"id": "issue", "label": "論点・仮説思考", "color": "#f76707"}, {"id": "comm", "label": "伝える技術", "color": "#1c7ed6"}, {"id": "client", "label": "クライアント対応", "color": "#2f9e44"}, {"id": "team", "label": "チーム運営・育成", "color": "#7048e8"}, {"id": "pm", "label": "プロジェクト管理", "color": "#e03131"}, {"id": "biz", "label": "案件開拓・提案", "color": "#c2255c"}, {"id": "fin", "label": "数字・財務", "color": "#0c8599"}, {"id": "know", "label": "業界・テーマ知識", "color": "#868e96"}], "skills": [{"date": "2026-12-19", "category": "issue", "level": "シニア", "title": "最初の1週間で「解くべき問い」を合意する(イシュー設計)", "summary": "分析量を増やす前に、意思決定者が本当に決めたいことを一文の問いに落とし、成功条件と合わせて合意する。ここが曖昧だと、後工程で手戻りが最も大きくなる。", "background": "プロジェクトがうまくいかなかった原因をさかのぼると、分析の質ではなく「何を決めるための分析か」が曖昧だったことに行き着くことが多い。シニアになるほど、自分で分析を作る役割から、クライアントの意思決定そのものを設計する役割に重心が移る。最初の1週間で問いを合意できれば、その後の数か月の手戻りを大きく減らせる。逆に曖昧なまま進めると、中間報告で「聞きたかったのはこれではない」と言われ、期待値の再調整に時間を使うことになる。", "points": ["問いは、選んで答えられる形にする。「市場動向を調べる」は作業であって問いではない。「A案とB案のどちらを来期の重点にすべきか」のように、答えが「選ぶ」形になっていれば、分析の終点がはっきりする。", "意思決定者・期限・判断基準をセットにする。誰が、いつまでに、何が示されれば決められるのかを書き出す。判断基準が曖昧だと、結果が出たあとに基準が動きやすい。", "スコープ外を明文化する。今回扱わないことを先に言っておくと、後から範囲が広がるのを防げる。合意した内容は口頭だけでなく、1枚のメモにして共有する。", "問いは固定せず、更新履歴を残す。分析で新しい事実が出れば問いが変わるのは自然なこと。問題なのは、変わったことを共有せずに進めること。"], "case": "【架空の例】製造業のクライアントから「海外市場の調査をしてほしい」と依頼された。そのまま調査に入らず、「来期の海外投資は、A地域とB地域のどちらを優先すべきか」という問いに言い換えて、役員と合意した。判断基準は、3年後の収益見込み、参入コスト、既存拠点との相乗効果の3つ。その結果、調査項目は当初の半分に絞られ、中間報告は「この基準ならA地域が優位」という議論から始められた。", "pitfalls": ["「調べる」「検討する」など、動詞が作業のままの問い。", "問いを自分一人で決め、実際に決める人の合意を取らない。", "合意後に問いが変わったのに、記録せずに進める。"], "steps": ["依頼内容を、「〜すべきか」「AとBのどちらか」という1行の問い文に書き換える。", "意思決定者・期限・判断基準(2〜3個)を書き出す。", "今回やらないこと(スコープ外)を3つ書く。", "初回の打ち合わせで、1枚のメモにして確認する。", "週次で「この問いは今も有効か」を見直す。"], "check": ["いま担当している案件の問いを、1文で言えるか。", "その問いに「Yes/No」か「AかB」で答えられるか。", "誰が何を見れば決められるのか、クライアントと合意しているか。"], "action": "いま担当している案件で、1行の問い文と判断基準を3つ書き出し、次の定例でクライアントに確認する。", "framework": "SCQA(状況・複雑化・問い・答え)で問いを整理する"}], "targetMin": 45, "quotes": {"asOf": "", "updatedAt": "", "items": [{"id": "n225", "name": "日経平均", "code": "N225", "group": "index", "cur": "pt", "price": null, "chg": "", "pct": ""}, {"id": "topix", "name": "TOPIX", "code": "TOPIX", "group": "index", "cur": "pt", "price": null, "chg": "", "pct": ""}, {"id": "dji", "name": "NYダウ", "code": "DJI", "group": "index", "cur": "ドル", "price": null, "chg": "", "pct": ""}, {"id": "spx", "name": "S&P500", "code": "SPX", "group": "index", "cur": "pt", "price": null, "chg": "", "pct": ""}, {"id": "ixic", "name": "ナスダック総合", "code": "IXIC", "group": "index", "cur": "pt", "price": null, "chg": "", "pct": ""}, {"id": "sox", "name": "フィラデルフィア半導体指数", "code": "SOX", "group": "index", "cur": "pt", "price": null, "chg": "", "pct": ""}, {"id": "usdjpy", "name": "ドル円", "code": "USD/JPY", "group": "index", "cur": "円", "price": null, "chg": "", "pct": ""}, {"id": "j7203", "name": "トヨタ自動車", "code": "7203", "group": "jp", "cur": "円", "price": null, "chg": "", "pct": ""}, {"id": "j6758", "name": "ソニーグループ", "code": "6758", "group": "jp", "cur": "円", "price": null, "chg": "", "pct": ""}, {"id": "j8035", "name": "東京エレクトロン", "code": "8035", "group": "jp", "cur": "円", "price": null, "chg": "", "pct": ""}, {"id": "j6857", "name": "アドバンテスト", "code": "6857", "group": "jp", "cur": "円", "price": null, "chg": "", "pct": ""}, {"id": "j6146", "name": "ディスコ", "code": "6146", "group": "jp", "cur": "円", "price": null, "chg": "", "pct": ""}, {"id": "j6920", "name": "レーザーテック", "code": "6920", "group": "jp", "cur": "円", "price": null, "chg": "", "pct": ""}, {"id": "j9984", "name": "ソフトバンクグループ", "code": "9984", "group": "jp", "cur": "円", "price": null, "chg": "", "pct": ""}, {"id": "j8306", "name": "三菱UFJフィナンシャル・グループ", "code": "8306", "group": "jp", "cur": "円", "price": null, "chg": "", "pct": ""}, {"id": "j6501", "name": "日立製作所", "code": "6501", "group": "jp", "cur": "円", "price": null, "chg": "", "pct": ""}, {"id": "j9983", "name": "ファーストリテイリング", "code": "9983", "group": "jp", "cur": "円", "price": null, "chg": "", "pct": ""}, {"id": "nvda", "name": "NVIDIA", "code": "NVDA", "group": "us", "cur": "ドル", "price": null, "chg": "", "pct": ""}, {"id": "aapl", "name": "Apple", "code": "AAPL", "group": "us", "cur": "ドル", "price": null, "chg": "", "pct": ""}, {"id": "msft", "name": "Microsoft", "code": "MSFT", "group": "us", "cur": "ドル", "price": null, "chg": "", "pct": ""}, {"id": "googl", "name": "Alphabet", "code": "GOOGL", "group": "us", "cur": "ドル", "price": null, "chg": "", "pct": ""}, {"id": "amzn", "name": "Amazon", "code": "AMZN", "group": "us", "cur": "ドル", "price": null, "chg": "", "pct": ""}, {"id": "meta", "name": "Meta Platforms", "code": "META", "group": "us", "cur": "ドル", "price": null, "chg": "", "pct": ""}, {"id": "tsla", "name": "Tesla", "code": "TSLA", "group": "us", "cur": "ドル", "price": null, "chg": "", "pct": ""}, {"id": "avgo", "name": "Broadcom", "code": "AVGO", "group": "us", "cur": "ドル", "price": null, "chg": "", "pct": ""}, {"id": "amd", "name": "AMD", "code": "AMD", "group": "us", "cur": "ドル", "price": null, "chg": "", "pct": ""}, {"id": "tsm", "name": "TSMC(ADR)", "code": "TSM", "group": "us", "cur": "ドル", "price": null, "chg": "", "pct": ""}, {"id": "asml", "name": "ASML(ADR)", "code": "ASML", "group": "us", "cur": "ドル", "price": null, "chg": "", "pct": ""}, {"id": "mu", "name": "Micron Technology", "code": "MU", "group": "us", "cur": "ドル", "price": null, "chg": "", "pct": ""}]}}
 </script>
 <script>
 const $=id=>document.getElementById(id);
@@ -219,12 +273,13 @@ const I={ // 分野アイコン(線画SVG)
  markets:'<path d="M3 17l5-5 4 3 8-9"/><path d="M15 6h5v5"/>',
  geopolitics:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.2 3 14.8 0 18M12 3c-3 3.2-3 14.8 0 18"/>',
  semis:'<rect x="6.5" y="6.5" width="11" height="11" rx="2"/><path d="M9.5 3v3.5M14.5 3v3.5M9.5 17.5V21M14.5 17.5V21M3 9.5h3.5M3 14.5h3.5M17.5 9.5H21M17.5 14.5H21"/>',
+ ai:'<path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="M19 16l.8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8z"/>',
  top:'<path d="M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.9L12 16.9 6.8 19.7l1-5.9L3.5 9.7l5.9-.8z"/>'};
 const svg=(k,extra="")=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ${extra}>${I[k]||I.top}</svg>`;
 
 let data=null,current="all",order=["all"];
 try{current=localStorage.getItem("filter")||"all"}catch(e){}
-{const h=decodeURIComponent(location.hash.slice(1));if(h&&h!=="skills")current=h}
+{const h=decodeURIComponent(location.hash.slice(1));if(h&&h!=="skills"&&h!=="stocks")current=h}
 
 const readSet=(()=>{try{return new Set(JSON.parse(localStorage.getItem("read")||"[]"))}catch(e){return new Set()}})();
 const markRead=u=>{readSet.add(u);try{localStorage.setItem("read",JSON.stringify([...readSet].slice(-400)))}catch(e){}};
@@ -233,14 +288,6 @@ function rel(it){
   if(it.pubDate){const m=Math.round((Date.now()-new Date(it.pubDate))/60000);
     if(m<1)return"たった今";if(m<60)return m+"分前";if(m<1440)return Math.floor(m/60)+"時間前";return Math.floor(m/1440)+"日前"}
   return it.time||"";
-}
-function renderIdx(){
-  const a=data.indices||[];const box=$("idx");
-  if(!a.length){box.hidden=true;return}
-  box.hidden=false;
-  box.innerHTML=a.map(x=>{const s=String(x.change||"");const cls=/^[+＋▲]/.test(s)?"up":/^[-−▼]/.test(s)?"dn":"fl";
-    const mark=cls==="up"?"▲ ":cls==="dn"?"▼ ":"";
-    return `<div class="ix ${cls}"><div class="n">${esc(x.name)}</div><div class="v">${esc(x.value)}</div><div class="c">${mark}${esc(s.replace(/^[+＋▲−\-▼]/,""))}</div></div>`}).join("");
 }
 function renderChips(){
   const n=id=>data.items.filter(i=>i.category===id).length;
@@ -270,7 +317,7 @@ function setFilter(id,scroll=true){
 function render(){
   $("date").textContent=new Date(data.date+"T00:00:00+09:00").toLocaleDateString("ja-JP",{month:"long",day:"numeric",weekday:"long"});
   const b=$("brief");b.hidden=!data.brief;$("briefText").textContent=data.brief||"";
-  renderIdx();renderChips();renderList();renderSkills();renderPlan();
+  renderPins();renderChips();renderList();renderSkills();renderPlan();renderStocks();
   $("foot").textContent=data.updatedAt?`最終更新 ${data.updatedAt} ・ 毎朝8:00ごろ更新`:"";
 }
 async function load(){
@@ -292,16 +339,16 @@ let sx=0,sy=0;
 $("main").addEventListener("touchstart",e=>{sx=e.touches[0].clientX;sy=e.touches[0].clientY},{passive:true});
 $("main").addEventListener("touchend",e=>{const dx=e.changedTouches[0].clientX-sx,dy=e.changedTouches[0].clientY-sy;
   if(Math.abs(dx)>70&&Math.abs(dy)<45){const i=order.indexOf(current)+(dx<0?1:-1);if(order[i])setFilter(order[i],false)}},{passive:true});
-addEventListener("hashchange",()=>{const h=decodeURIComponent(location.hash.slice(1));if(h==="skills"){setTab("skills");return}if(tab==="skills"&&!h){setTab("news");return}if(data&&h&&h!==current){if(tab==="skills")setTab("news",false);setFilter(h,false)}});
+addEventListener("hashchange",()=>{const h=decodeURIComponent(location.hash.slice(1));if(h==="skills"||h==="stocks"){setTab(h);return}if(tab!=="news"&&!h){setTab("news");return}if(data&&h&&h!==current){if(tab!=="news")setTab("news",false);setFilter(h,false)}});
 if("serviceWorker"in navigator&&location.protocol.startsWith("http")&&!/claude\.ai|claudeusercontent/.test(location.host))navigator.serviceWorker.register("sw.js").catch(()=>{});
 
 /* ===== タブとスキル ===== */
 let tab="news";try{tab=localStorage.getItem("tab")||"news"}catch(e){}
-if(decodeURIComponent(location.hash.slice(1))==="skills")tab="skills";
+{const H=decodeURIComponent(location.hash.slice(1));if(H==="skills"||H==="stocks")tab=H}
 function setTab(t,top=true){tab=t;document.body.dataset.tab=t;
   document.querySelectorAll("#seg button").forEach(b=>b.setAttribute("aria-selected",b.dataset.t===t));
   try{localStorage.setItem("tab",t)}catch(e){}
-  try{history.replaceState(null,"",t==="skills"?"#skills":(current==="all"?location.pathname:"#"+current))}catch(e){}
+  try{history.replaceState(null,"",t!=="news"?"#"+t:(current==="all"?location.pathname:"#"+current))}catch(e){}
   if(top)scrollTo({top:0})}
 $("seg").addEventListener("click",e=>{const b=e.target.closest("button");if(b)setTab(b.dataset.t)});
 
@@ -361,6 +408,67 @@ function renderSkills(){
 $("todayBox").addEventListener("click",e=>{const b=e.target.closest(".learn");if(!b)return;const d=b.dataset.d;learned.has(d)?learned.delete(d):learned.add(d);saveLearned();renderSkills()});
 $("skChips").addEventListener("click",e=>{const b=e.target.closest(".chip");if(!b)return;skf=b.dataset.id;try{localStorage.setItem("skf",skf)}catch(x){}renderSkills()});
 $("arch").addEventListener("toggle",()=>{},true);
+
+/* ===== 株価(ウォッチリストと常時表示) ===== */
+const QG=[["index","指数・為替"],["jp","日本株"],["us","米国株"]];
+const DEF_WATCH=["n225","topix","dji","spx","ixic","sox","usdjpy","j8035","j6857","j7203","nvda","aapl","msft","tsm"];
+const DEF_PINS=["n225","topix","dji","spx","ixic"];
+const lsGet=(k,d)=>{try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}};
+const lsSet=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+let watch=new Set(lsGet("watch",DEF_WATCH)),pins=lsGet("pins",DEF_PINS);
+const quotes=()=>(data.quotes&&data.quotes.items)||[];
+const qById=id=>quotes().find(q=>q.id===id);
+const saveSel=()=>{lsSet("watch",[...watch]);lsSet("pins",pins)};
+function toast(m){const t=$("toast");t.textContent=m;t.classList.add("on");clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove("on"),2200)}
+function qParts(q){
+  const has=q.price!=null&&q.price!=="";
+  const ref=String(q.pct||q.chg||"");
+  const cls=!has?"na":/^[+＋▲]/.test(ref)?"up":/^[-−▼]/.test(ref)?"dn":"fl";
+  const mark=cls==="up"?"▲ ":cls==="dn"?"▼ ":"";
+  const strip=v=>String(v||"").replace(/^[+＋▲−\-▼]/,"");
+  const chg=has?(q.chg?mark+strip(q.chg)+(q.pct?" ("+strip(q.pct)+")":""):(q.pct?mark+strip(q.pct):"")):"取得できず";
+  const unit=q.cur&&q.cur!=="pt"?`<small>${esc(q.cur)}</small>`:"";
+  return{has,cls,chg,price:has?esc(q.price)+unit:"—",pct:has&&q.pct?mark+strip(q.pct):""};
+}
+function renderPins(){
+  const box=$("pins");
+  const list=pins.map(qById).filter(Boolean);
+  if(!list.length){box.hidden=true;return}
+  box.hidden=false;
+  box.innerHTML=list.map(q=>{const p=qParts(q);
+    return `<div class="ix ${p.cls==="na"?"fl":p.cls}" data-go="stocks"><div class="n">${esc(q.name)}</div><div class="v">${p.has?esc(q.price):"—"}</div><div class="c">${esc(p.pct||(p.has?"":"取得できず"))}</div></div>`}).join("");
+}
+const PIN_SVG='<svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.9L12 16.9 6.8 19.7l1-5.9L3.5 9.7l5.9-.8z"/></svg>';
+function renderStocks(){
+  const qs=quotes().filter(q=>watch.has(q.id));
+  const meta=data.quotes||{};
+  $("asof").textContent=quotes().some(q=>q.price!=null&&q.price!=="")?`基準: ${meta.asOf||"直近の営業日"}の終値${meta.updatedAt?"(更新 "+meta.updatedAt+")":""}`:"まだ価格データがありません。毎朝の自動更新で取り込まれます。";
+  if(!qs.length){$("watch").innerHTML='<div class="nofill">表示する銘柄がありません。<br>右上の「＋ 銘柄を選ぶ」から追加してください。</div>';return}
+  $("watch").innerHTML=QG.map(([g,label])=>{const a=qs.filter(q=>q.group===g);if(!a.length)return"";
+    return `<div class="qg">${label}</div><div class="ql">`+a.map(q=>{const p=qParts(q);
+      return `<div class="q"><div class="qn"><b>${esc(q.name)}</b><span>${esc(q.code||"")}</span></div><div class="qp"><b>${p.price}</b><span class="c ${p.cls}">${esc(p.chg)}</span></div><button class="pin ${pins.includes(q.id)?"on":""}" data-id="${esc(q.id)}" aria-label="常に表示">${PIN_SVG}</button></div>`}).join("")+`</div>`}).join("");
+}
+function renderSheet(){
+  const k=($("srch").value||"").trim().toLowerCase();
+  $("pbody").innerHTML=QG.map(([g,label])=>{
+    const a=quotes().filter(q=>q.group===g&&(!k||(q.name+" "+(q.code||"")).toLowerCase().includes(k)));
+    if(!a.length)return"";
+    return `<div class="qg">${label}</div>`+a.map(q=>`<label class="pk"><div><b>${esc(q.name)}</b><span>${esc(q.code||"")}</span></div><input type="checkbox" data-id="${esc(q.id)}" ${watch.has(q.id)?"checked":""}></label>`).join("")}).join("")||'<div class="nofill">見つかりませんでした</div>';
+}
+const openSheet=()=>{$("sheet").hidden=false;$("srch").value="";renderSheet()};
+const closeSheet=()=>{$("sheet").hidden=true};
+$("pick").addEventListener("click",openSheet);
+$("sheetDone").addEventListener("click",closeSheet);
+$("sheetBg").addEventListener("click",closeSheet);
+$("srch").addEventListener("input",renderSheet);
+$("pbody").addEventListener("change",e=>{const c=e.target.closest("input[data-id]");if(!c)return;const id=c.dataset.id;
+  if(c.checked)watch.add(id);else{watch.delete(id);pins=pins.filter(x=>x!==id)}
+  saveSel();renderStocks();renderPins()});
+$("watch").addEventListener("click",e=>{const b=e.target.closest(".pin");if(!b)return;const id=b.dataset.id;
+  if(pins.includes(id))pins=pins.filter(x=>x!==id);
+  else{if(pins.length>=6){toast("常に表示できるのは6銘柄までです");return}pins.push(id)}
+  saveSel();renderStocks();renderPins()});
+$("pins").addEventListener("click",e=>{if(e.target.closest("[data-go]"))setTab("stocks")});
 
 /* ===== 読書時間(目標に合わせた内訳) ===== */
 const CPM=450; // 日本語を画面で読む速さの目安(字/分)

@@ -2,7 +2,6 @@
  "date": "2026-12-19",
  "updatedAt": "",
  "brief": "",
- "indices": [],
  "categories": [
   {
    "id": "politics",
@@ -28,6 +27,11 @@
    "id": "semis",
    "label": "半導体・技術",
    "color": "#7048e8"
+  },
+  {
+   "id": "ai",
+   "label": "AI",
+   "color": "#12b886"
   },
   {
    "id": "top",
@@ -114,5 +118,301 @@
    "framework": "SCQA(状況・複雑化・問い・答え)で問いを整理する"
   }
  ],
- "targetMin": 45
+ "targetMin": 45,
+ "quotes": {
+  "asOf": "",
+  "updatedAt": "",
+  "items": [
+   {
+    "id": "n225",
+    "name": "日経平均",
+    "code": "N225",
+    "group": "index",
+    "cur": "pt",
+    "price": null,
+    "chg": "",
+    "pct": ""
+   },
+   {
+    "id": "topix",
+    "name": "TOPIX",
+    "code": "TOPIX",
+    "group": "index",
+    "cur": "pt",
+    "price": null,
+    "chg": "",
+    "pct": ""
+   },
+   {
+    "id": "dji",
+    "name": "NYダウ",
+    "code": "DJI",
+    "group": "index",
+    "cur": "ドル",
+    "price": null,
+    "chg": "",
+    "pct": ""
+   },
+   {
+    "id": "spx",
+    "name": "S&P500",
+    "code": "SPX",
+    "group": "index",
+    "cur": "pt",
+    "price": null,
+    "chg": "",
+    "pct": ""
+   },
+   {
+    "id": "ixic",
+    "name": "ナスダック総合",
+    "code": "IXIC",
+    "group": "index",
+    "cur": "pt",
+    "price": null,
+    "chg": "",
+    "pct": ""
+   },
+   {
+    "id": "sox",
+    "name": "フィラデルフィア半導体指数",
+    "code": "SOX",
+    "group": "index",
+    "cur": "pt",
+    "price": null,
+    "chg": "",
+    "pct": ""
+   },
+   {
+    "id": "usdjpy",
+    "name": "ドル円",
+    "code": "USD/JPY",
+    "group": "index",
+    "cur": "円",
+    "price": null,
+    "chg": "",
+    "pct": ""
+   },
+   {
+    "id": "j7203",
+    "name": "トヨタ自動車",
+    "code": "7203",
+    "group": "jp",
+    "cur": "円",
+    "price": null,
+    "chg": "",
+    "pct": ""
+   },
+   {
+    "id": "j6758",
+    "name": "ソニーグループ",
+    "code": "6758",
+    "group": "jp",
+    "cur": "円",
+    "price": null,
+    "chg": "",
+    "pct": ""
+   },
+   {
+    "id": "j8035",
+    "name": "東京エレクトロン",
+    "code": "8035",
+    "group": "jp",
+    "cur": "円",
+    "price": null,
+    "chg": "",
+    "pct": ""
+   },
+   {
+    "id": "j6857",
+    "name": "アドバンテスト",
+    "code": "6857",
+    "group": "jp",
+    "cur": "円",
+    "price": null,
+    "chg": "",
+    "pct": ""
+   },
+   {
+    "id": "j6146",
+    "name": "ディスコ",
+    "code": "6146",
+    "group": "jp",
+    "cur": "円",
+    "price": null,
+    "chg": "",
+    "pct": ""
+   },
+   {
+    "id": "j6920",
+    "name": "レーザーテック",
+    "code": "6920",
+    "group": "jp",
+    "cur": "円",
+    "price": null,
+    "chg": "",
+    "pct": ""
+   },
+   {
+    "id": "j9984",
+    "name": "ソフトバンクグループ",
+    "code": "9984",
+    "group": "jp",
+    "cur": "円",
+    "price": null,
+    "chg": "",
+    "pct": ""
+   },
+   {
+    "id": "j8306",
+    "name": "三菱UFJフィナンシャル・グループ",
+    "code": "8306",
+    "group": "jp",
+    "cur": "円",
+    "price": null,
+    "chg": "",
+    "pct": ""
+   },
+   {
+    "id": "j6501",
+    "name": "日立製作所",
+    "code": "6501",
+    "group": "jp",
+    "cur": "円",
+    "price": null,
+    "chg": "",
+    "pct": ""
+   },
+   {
+    "id": "j9983",
+    "name": "ファーストリテイリング",
+    "code": "9983",
+    "group": "jp",
+    "cur": "円",
+    "price": null,
+    "chg": "",
+    "pct": ""
+   },
+   {
+    "id": "nvda",
+    "name": "NVIDIA",
+    "code": "NVDA",
+    "group": "us",
+    "cur": "ドル",
+    "price": null,
+    "chg": "",
+    "pct": ""
+   },
+   {
+    "id": "aapl",
+    "name": "Apple",
+    "code": "AAPL",
+    "group": "us",
+    "cur": "ドル",
+    "price": null,
+    "chg": "",
+    "pct": ""
+   },
+   {
+    "id": "msft",
+    "name": "Microsoft",
+    "code": "MSFT",
+    "group": "us",
+    "cur": "ドル",
+    "price": null,
+    "chg": "",
+    "pct": ""
+   },
+   {
+    "id": "googl",
+    "name": "Alphabet",
+    "code": "GOOGL",
+    "group": "us",
+    "cur": "ドル",
+    "price": null,
+    "chg": "",
+    "pct": ""
+   },
+   {
+    "id": "amzn",
+    "name": "Amazon",
+    "code": "AMZN",
+    "group": "us",
+    "cur": "ドル",
+    "price": null,
+    "chg": "",
+    "pct": ""
+   },
+   {
+    "id": "meta",
+    "name": "Meta Platforms",
+    "code": "META",
+    "group": "us",
+    "cur": "ドル",
+    "price": null,
+    "chg": "",
+    "pct": ""
+   },
+   {
+    "id": "tsla",
+    "name": "Tesla",
+    "code": "TSLA",
+    "group": "us",
+    "cur": "ドル",
+    "price": null,
+    "chg": "",
+    "pct": ""
+   },
+   {
+    "id": "avgo",
+    "name": "Broadcom",
+    "code": "AVGO",
+    "group": "us",
+    "cur": "ドル",
+    "price": null,
+    "chg": "",
+    "pct": ""
+   },
+   {
+    "id": "amd",
+    "name": "AMD",
+    "code": "AMD",
+    "group": "us",
+    "cur": "ドル",
+    "price": null,
+    "chg": "",
+    "pct": ""
+   },
+   {
+    "id": "tsm",
+    "name": "TSMC(ADR)",
+    "code": "TSM",
+    "group": "us",
+    "cur": "ドル",
+    "price": null,
+    "chg": "",
+    "pct": ""
+   },
+   {
+    "id": "asml",
+    "name": "ASML(ADR)",
+    "code": "ASML",
+    "group": "us",
+    "cur": "ドル",
+    "price": null,
+    "chg": "",
+    "pct": ""
+   },
+   {
+    "id": "mu",
+    "name": "Micron Technology",
+    "code": "MU",
+    "group": "us",
+    "cur": "ドル",
+    "price": null,
+    "chg": "",
+    "pct": ""
+   }
+  ]
+ }
 }
