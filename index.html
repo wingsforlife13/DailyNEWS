@@ -64,6 +64,7 @@ h1{margin:0;font-size:30px;line-height:1.1;font-weight:800;letter-spacing:-.03em
     <button class="rf" id="rf" aria-label="更新"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7"/><path d="M21 4v5h-5"/></svg></button>
   </div>
   <div class="seg" id="seg" role="tablist"><i></i><button data-t="news" role="tab">ニュース</button><button data-t="skills" role="tab">スキル<em id="segDot" hidden></em></button></div>
+  <div class="plan" id="plan" hidden></div>
   <div id="newsTop"><section class="brief" id="brief" hidden><b>今日のポイント</b><p id="briefText"></p></section>
   <div class="idx" id="idx" hidden></div></div>
 </header>
@@ -171,6 +172,29 @@ details.ar summary::-webkit-details-marker{display:none}
 .ar[open] summary .tt{color:var(--text)}
 .nofill{padding:50px 24px;text-align:center;color:var(--sub);font-size:14px;line-height:1.9}
 </style>
+<style>
+.plan{margin:14px 0 0;padding:13px 15px 12px;border-radius:18px;background:var(--surface);border:1px solid var(--line);box-shadow:var(--shadow)}
+.plan-h{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.plan-h b{font-size:11.5px;letter-spacing:.08em;color:var(--sub)}
+.plan-h span{font-size:12px;color:var(--sub);font-weight:600}
+.plan-h strong{font-size:22px;font-weight:800;letter-spacing:-.02em;color:var(--text);font-variant-numeric:tabular-nums}
+.plan-h strong small{font-size:12px;color:var(--sub);margin-left:2px;font-weight:700}
+.bar3{display:flex;height:8px;border-radius:99px;overflow:hidden;background:var(--chip);margin-top:10px;gap:2px}
+.bar3 i{display:block;height:100%;border-radius:2px;transition:width .5s var(--ease)}
+.legend{display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:9px;font-size:11.5px;color:var(--sub);font-weight:600}
+.legend em{font-style:normal;display:inline-flex;align-items:center;gap:5px;font-variant-numeric:tabular-nums}
+.legend em::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--c)}
+.mu{font-size:11px;font-weight:800;color:#fff;background:#f08c00;padding:4px 9px;border-radius:999px;margin-left:6px}
+.top>span:first-child{display:flex;align-items:center}
+.sec{margin-top:18px}
+.sec h4{margin:0 0 7px;font-size:11.5px;letter-spacing:.08em;color:var(--c);font-weight:800}
+.sec p{margin:0;font-size:14px;line-height:1.8}
+.sec .pts{margin-top:2px}
+.bl{list-style:none;margin:0;padding:0;display:grid;gap:7px}
+.bl li{position:relative;padding-left:16px;font-size:13.5px;line-height:1.7}
+.bl li::before{content:"";position:absolute;left:3px;top:.72em;width:5px;height:5px;border-radius:50%;background:var(--c)}
+.ar .bdy{padding:0 16px 16px 16px!important}
+</style>
 <section class="wrap" id="vSkill">
   <div class="stats" id="stats"></div>
   <div id="todayBox"></div>
@@ -182,7 +206,7 @@ details.ar summary::-webkit-details-marker{display:none}
 <footer id="foot"></footer>
 
 <script id="news-data" type="application/json">
-{"date": "2026-12-19", "updatedAt": "", "brief": "", "indices": [], "categories": [{"id": "politics", "label": "政治", "color": "#f76707"}, {"id": "economy", "label": "経済", "color": "#2f9e44"}, {"id": "markets", "label": "株価指数", "color": "#1c7ed6"}, {"id": "geopolitics", "label": "地政学", "color": "#e03131"}, {"id": "semis", "label": "半導体・技術", "color": "#7048e8"}, {"id": "top", "label": "注目", "color": "#868e96"}], "items": [], "skillCategories": [{"id": "issue", "label": "論点・仮説思考", "color": "#f76707"}, {"id": "comm", "label": "伝える技術", "color": "#1c7ed6"}, {"id": "client", "label": "クライアント対応", "color": "#2f9e44"}, {"id": "team", "label": "チーム運営・育成", "color": "#7048e8"}, {"id": "pm", "label": "プロジェクト管理", "color": "#e03131"}, {"id": "biz", "label": "案件開拓・提案", "color": "#c2255c"}, {"id": "fin", "label": "数字・財務", "color": "#0c8599"}, {"id": "know", "label": "業界・テーマ知識", "color": "#868e96"}], "skills": [{"date": "2026-12-19", "category": "issue", "level": "シニア", "title": "最初の1週間で「解くべき問い」を合意する(イシュー設計)", "summary": "分析量を増やす前に、意思決定者が本当に決めたいことを一文の問いに落とし、成功条件と合わせて合意する。ここが曖昧だと、後工程で手戻りが最も大きくなる。", "points": ["問いは「Yes/Noか選択肢で答えられる形」にする。例:「A案とB案のどちらを来期の重点にすべきか」。", "意思決定者・期限・判断基準(何が示せれば決められるか)を、問いとセットで書き出す。", "スコープ外(今回やらないこと)も明文化し、キックオフで口頭でも確認しておく。"], "action": "いま担当している案件で、1行の問い文と判断基準を3つ書き出し、次の定例でクライアントに確認する。", "framework": "SCQA(状況・複雑化・問い・答え)で問いを整理する"}]}
+{"date": "2026-12-19", "updatedAt": "", "brief": "", "indices": [], "categories": [{"id": "politics", "label": "政治", "color": "#f76707"}, {"id": "economy", "label": "経済", "color": "#2f9e44"}, {"id": "markets", "label": "株価指数", "color": "#1c7ed6"}, {"id": "geopolitics", "label": "地政学", "color": "#e03131"}, {"id": "semis", "label": "半導体・技術", "color": "#7048e8"}, {"id": "top", "label": "注目", "color": "#868e96"}], "items": [], "skillCategories": [{"id": "issue", "label": "論点・仮説思考", "color": "#f76707"}, {"id": "comm", "label": "伝える技術", "color": "#1c7ed6"}, {"id": "client", "label": "クライアント対応", "color": "#2f9e44"}, {"id": "team", "label": "チーム運営・育成", "color": "#7048e8"}, {"id": "pm", "label": "プロジェクト管理", "color": "#e03131"}, {"id": "biz", "label": "案件開拓・提案", "color": "#c2255c"}, {"id": "fin", "label": "数字・財務", "color": "#0c8599"}, {"id": "know", "label": "業界・テーマ知識", "color": "#868e96"}], "skills": [{"date": "2026-12-19", "category": "issue", "level": "シニア", "title": "最初の1週間で「解くべき問い」を合意する(イシュー設計)", "summary": "分析量を増やす前に、意思決定者が本当に決めたいことを一文の問いに落とし、成功条件と合わせて合意する。ここが曖昧だと、後工程で手戻りが最も大きくなる。", "background": "プロジェクトがうまくいかなかった原因をさかのぼると、分析の質ではなく「何を決めるための分析か」が曖昧だったことに行き着くことが多い。シニアになるほど、自分で分析を作る役割から、クライアントの意思決定そのものを設計する役割に重心が移る。最初の1週間で問いを合意できれば、その後の数か月の手戻りを大きく減らせる。逆に曖昧なまま進めると、中間報告で「聞きたかったのはこれではない」と言われ、期待値の再調整に時間を使うことになる。", "points": ["問いは、選んで答えられる形にする。「市場動向を調べる」は作業であって問いではない。「A案とB案のどちらを来期の重点にすべきか」のように、答えが「選ぶ」形になっていれば、分析の終点がはっきりする。", "意思決定者・期限・判断基準をセットにする。誰が、いつまでに、何が示されれば決められるのかを書き出す。判断基準が曖昧だと、結果が出たあとに基準が動きやすい。", "スコープ外を明文化する。今回扱わないことを先に言っておくと、後から範囲が広がるのを防げる。合意した内容は口頭だけでなく、1枚のメモにして共有する。", "問いは固定せず、更新履歴を残す。分析で新しい事実が出れば問いが変わるのは自然なこと。問題なのは、変わったことを共有せずに進めること。"], "case": "【架空の例】製造業のクライアントから「海外市場の調査をしてほしい」と依頼された。そのまま調査に入らず、「来期の海外投資は、A地域とB地域のどちらを優先すべきか」という問いに言い換えて、役員と合意した。判断基準は、3年後の収益見込み、参入コスト、既存拠点との相乗効果の3つ。その結果、調査項目は当初の半分に絞られ、中間報告は「この基準ならA地域が優位」という議論から始められた。", "pitfalls": ["「調べる」「検討する」など、動詞が作業のままの問い。", "問いを自分一人で決め、実際に決める人の合意を取らない。", "合意後に問いが変わったのに、記録せずに進める。"], "steps": ["依頼内容を、「〜すべきか」「AとBのどちらか」という1行の問い文に書き換える。", "意思決定者・期限・判断基準(2〜3個)を書き出す。", "今回やらないこと(スコープ外)を3つ書く。", "初回の打ち合わせで、1枚のメモにして確認する。", "週次で「この問いは今も有効か」を見直す。"], "check": ["いま担当している案件の問いを、1文で言えるか。", "その問いに「Yes/No」か「AかB」で答えられるか。", "誰が何を見れば決められるのか、クライアントと合意しているか。"], "action": "いま担当している案件で、1行の問い文と判断基準を3つ書き出し、次の定例でクライアントに確認する。", "framework": "SCQA(状況・複雑化・問い・答え)で問いを整理する"}], "targetMin": 45}
 </script>
 <script>
 const $=id=>document.getElementById(id);
@@ -220,20 +244,21 @@ function renderIdx(){
 }
 function renderChips(){
   const n=id=>data.items.filter(i=>i.category===id).length;
-  const list=[{id:"all",label:"すべて",color:null,n:data.items.length}].concat(data.categories.map(c=>({...c,n:n(c.id)})).filter(c=>c.n>0));
+  const must=data.items.filter(i=>i.must).length;
+  const list=[{id:"all",label:"すべて",color:null,n:data.items.length}].concat(must?[{id:"must",label:"必読",color:"#f08c00",n:must}]:[]).concat(data.categories.map(c=>({...c,n:n(c.id)})).filter(c=>c.n>0));
   order=list.map(c=>c.id);if(!order.includes(current))current="all";
   $("chips").innerHTML=list.map(c=>`<button class="chip ${c.id===current?"on":""}" data-id="${esc(c.id)}" style="${c.color?"--c:"+esc(c.color):""}">${svg(c.id)}${esc(c.label)}<span class="n">${c.n}</span></button>`).join("");
   const on=$("chips").querySelector(".on");on&&on.scrollIntoView({inline:"center",block:"nearest",behavior:"smooth"});
 }
 function renderList(){
   const by=Object.fromEntries(data.categories.map(c=>[c.id,c]));
-  const items=current==="all"?data.items:data.items.filter(i=>i.category===current);
+  const items=current==="all"?data.items:current==="must"?data.items.filter(i=>i.must):data.items.filter(i=>i.category===current);
   const m=$("main");
   if(!items.length){m.innerHTML=`<div class="empty">${svg("top",'width="40" height="40"')}まだニュースがありません。<br>毎朝8時前に自動で更新されます。</div>`;return}
   m.innerHTML=items.map((it,n)=>{
     const c=by[it.category]||{label:"",color:"#868e96"};const hero=n===0;
     return `<a class="card ${hero?"hero":""} ${readSet.has(it.link)?"read":""}" style="--c:${esc(c.color)};--i:${Math.min(n,10)}" href="${esc(safeUrl(it.link))}" target="_blank" rel="noopener noreferrer" data-u="${esc(it.link)}">
-      <div class="top"><span class="badge">${svg(it.category)}${esc(c.label)}</span><span class="when">${esc(rel(it))}</span></div>
+      <div class="top"><span><span class="badge">${svg(it.category)}${esc(c.label)}</span>${it.must?'<span class="mu">必読</span>':""}</span><span class="when">${esc([rel(it),it.read?"約"+it.read+"分":""].filter(Boolean).join(" ・ "))}</span></div>
       <div class="title">${esc(it.title)}</div>${it.summary?`<p class="sum">${esc(it.summary)}</p>`:""}
       <div class="foot"><span class="src"><i>${esc((it.source||"?").slice(0,1))}</i><span>${esc(it.source||"")}</span></span><span class="go">記事を読む<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></span></div></a>`}).join("");
 }
@@ -245,7 +270,7 @@ function setFilter(id,scroll=true){
 function render(){
   $("date").textContent=new Date(data.date+"T00:00:00+09:00").toLocaleDateString("ja-JP",{month:"long",day:"numeric",weekday:"long"});
   const b=$("brief");b.hidden=!data.brief;$("briefText").textContent=data.brief||"";
-  renderIdx();renderChips();renderList();renderSkills();
+  renderIdx();renderChips();renderList();renderSkills();renderPlan();
   $("foot").textContent=data.updatedAt?`最終更新 ${data.updatedAt} ・ 毎朝8:00ごろ更新`:"";
 }
 async function load(){
@@ -290,6 +315,16 @@ const learned=(()=>{try{return new Set(JSON.parse(localStorage.getItem("learned"
 const saveLearned=()=>{try{localStorage.setItem("learned",JSON.stringify([...learned]))}catch(e){}};
 let skf="all";try{skf=localStorage.getItem("skf")||"all"}catch(e){}
 
+const bl=a=>`<ul class="bl">${(a||[]).map(t=>`<li>${esc(t)}</li>`).join("")}</ul>`;
+const sec=(l,h)=>h?`<div class="sec"><h4>${l}</h4>${h}</div>`:"";
+function skBody(x){const L=a=>a&&a.length;
+  return (x.background?sec("背景:なぜ今これが重要か",`<p>${esc(x.background)}</p>`):"")
+   +(L(x.points)?sec("要点",ptsHtml(x.points)):"")
+   +(x.case?sec("ケースで理解する",`<p>${esc(x.case)}</p>`):"")
+   +(L(x.pitfalls)?sec("よくある失敗",bl(x.pitfalls)):"")
+   +(L(x.steps)?sec("実践ステップ",ptsHtml(x.steps)):"")
+   +(L(x.check)?sec("セルフチェック",bl(x.check)):"")
+   +(x.action?`<div class="act"><b>明日からの実践</b><p>${esc(x.action)}</p></div>`:"")}
 const ptsHtml=a=>`<ol class="pts">${(a||[]).map(t=>`<li>${esc(t)}</li>`).join("")}</ol>`;
 function renderSkills(){
   const cats=Object.fromEntries(skCats().map(c=>[c.id,c]));
@@ -305,8 +340,7 @@ function renderSkills(){
   const c=cats[t.category]||{label:"",color:"#f76707"};
   $("todayBox").innerHTML=`<article class="today" style="--c:${esc(c.color)}">
     <div class="lb"><span class="badge" style="--c:${esc(c.color)}">${esc(c.label)}</span>${t.date===today?"今日のスキル":"最新のスキル"}${t.level?" ・ "+esc(t.level)+"向け":""}</div>
-    <h2>${esc(t.title)}</h2><p class="sm">${esc(t.summary)}</p>${ptsHtml(t.points)}
-    ${t.action?`<div class="act"><b>明日からの実践</b><p>${esc(t.action)}</p></div>`:""}
+    <h2>${esc(t.title)}</h2><p class="sm">${esc(t.summary)}</p>${skBody(t)}
     ${t.framework?`<p class="tie">使えるフレーム: ${esc(t.framework)}</p>`:""}${t.tie?`<p class="tie">今日のニュースとの接点: ${esc(t.tie)}</p>`:""}
     <button class="learn ${learned.has(t.date)?"done":""}" data-d="${esc(t.date)}">${learned.has(t.date)?"✓ 学習済み":"学習済みにする"}</button></article>`;
   const rest=list.filter(x=>x!==t);
@@ -321,12 +355,33 @@ function renderSkills(){
   for(const x of shown){const m=x.date.slice(0,4)+"年"+Number(x.date.slice(5,7))+"月";if(m!==mo){html+=`${mo?"</div>":""}<div class="mo">${m}</div><div class="arch">`;mo=m}
     const k=cats[x.category]||{label:"",color:"#868e96"};
     html+=`<details class="ar ${learned.has(x.date)?"ld":""}" style="--c:${esc(k.color)}"><summary><div class="dd"><b>${Number(x.date.slice(8,10))}</b><span>${Number(x.date.slice(5,7))}月</span></div><div class="tx"><span class="bd">${esc(k.label)}</span><span class="tt">${esc(x.title)}</span></div><span class="ck"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span></summary>
-      <div class="bdy">${esc(x.summary)}${ptsHtml(x.points)}${x.action?`<div class="act"><b>明日からの実践</b><p>${esc(x.action)}</p></div>`:""}</div></details>`}
+      <div class="bdy">${esc(x.summary)}${skBody(x)}</div></details>`}
   $("arch").innerHTML=html+"</div>";
 }
 $("todayBox").addEventListener("click",e=>{const b=e.target.closest(".learn");if(!b)return;const d=b.dataset.d;learned.has(d)?learned.delete(d):learned.add(d);saveLearned();renderSkills()});
 $("skChips").addEventListener("click",e=>{const b=e.target.closest(".chip");if(!b)return;skf=b.dataset.id;try{localStorage.setItem("skf",skf)}catch(x){}renderSkills()});
 $("arch").addEventListener("toggle",()=>{},true);
+
+/* ===== 読書時間(目標に合わせた内訳) ===== */
+const CPM=450; // 日本語を画面で読む速さの目安(字/分)
+const mins=n=>n?Math.max(1,Math.round(n/CPM)):0;
+function skChars(x){return[x.title,x.summary,x.background,x.case,x.action,...(x.points||[]),...(x.pitfalls||[]),...(x.steps||[]),...(x.check||[])].filter(Boolean).join("").length}
+function renderPlan(){
+  const box=$("plan"),target=Number(data.targetMin)||45;
+  const sk=(data.skills||[]).slice().sort((a,b)=>String(b.date).localeCompare(String(a.date)));
+  const t=sk.find(x=>x.date===data.date)||sk[0];
+  const a=t?mins(skChars(t)):0;
+  const b=mins(data.items.reduce((s,i)=>s+(i.title||"").length+(i.summary||"").length,0));
+  const c=data.items.filter(i=>i.must).reduce((s,i)=>s+(Number(i.read)||0),0);
+  const total=a+b+c;
+  if(!total){box.hidden=true;return}
+  box.hidden=false;
+  const den=Math.max(total,target);const w=v=>(v/den*100).toFixed(1)+"%";
+  box.innerHTML=`<div class="plan-h"><b>今日の読書</b><span>目標 ${target}分</span></div>
+    <div class="plan-h" style="margin-top:2px"><strong>約${total}<small>分</small></strong></div>
+    <div class="bar3"><i style="width:${w(a)};background:#f76707"></i><i style="width:${w(b)};background:#1c7ed6"></i><i style="width:${w(c)};background:#f08c00"></i></div>
+    <div class="legend"><em style="--c:#f76707">スキル ${a}分</em><em style="--c:#1c7ed6">ニュース要約 ${b}分</em><em style="--c:#f08c00">必読記事 ${c}分</em></div>`;
+}
 
 setTab(tab,false);
 load();
