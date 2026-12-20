@@ -11,9 +11,11 @@ today.json: {"date","updatedAt","brief","items":[...],"skill":{...},"extraSkills
 n225.txt  : 1行に「コード|現値|前日比|騰落率」。日経225の全銘柄
 
 quotes.items の銘柄・並び・名前と、過去の skills / aiSkills / terms は変更しない。
+終値の履歴(quotes.hist、チャート用)には、今日の値を自動で1日分足す。
+  hist = {"dates":"2026-12-17,2026-12-18", "v":{"銘柄id":"3273,3314"}}(値がない日は空欄)
 今日の値がない銘柄、計算が合わない銘柄は「取得できず」(null)にする。
 """
-import argparse, json, pathlib, re, sys, unicodedata
+import argparse, datetime, json, pathlib, re, sys, unicodedata
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 NUM = re.compile(r"^\d[\d,]*(\.\d+)?$")
@@ -43,6 +45,52 @@ def check(price, chg, pct):
         if p <= c or abs(c / (p - c) * 100 - num(pct[:-1])) > 0.06:
             return "前日比と騰落率が合わない"
     return ""
+
+
+def weekday_before(day):
+    day -= datetime.timedelta(days=1)
+    while day.weekday() > 4:
+        day -= datetime.timedelta(days=1)
+    return day
+
+
+def add_history(q, today, as_of, warn, keep=260):
+    """終値の履歴に今日の値を足す。日本株は基準日、米国株・為替は直前の米国の平日の値とみなす"""
+    h = q.setdefault("hist", {"dates": "", "v": {}})
+    dates = [x for x in h["dates"].split(",") if x]
+    data = {k: {d: x for d, x in zip(dates, v.split(",")) if x} for k, v in h["v"].items()}
+    run = datetime.date.fromisoformat(today)
+    us_day = weekday_before(run)
+    m = re.match(r"^(\d{1,2})/(\d{1,2})", as_of or "")
+    jp_day = None
+    if m:
+        jp_day = datetime.date(run.year, int(m[1]), int(m[2]))
+        if jp_day > run:
+            jp_day = jp_day.replace(year=run.year - 1)
+    else:
+        warn.append("asOf が読めないため、日本株の履歴は追加せず: " + str(as_of))
+    for x in q["items"]:
+        day = jp_day if x["group"] == "jp" or x["id"] in ("n225", "topix") else us_day
+        if not day or x["price"] is None:
+            continue
+        s, key, price = data.setdefault(x["id"], {}), day.isoformat(), x["price"].replace(",", "")
+        before = sorted(d for d in s if d < key)
+        if before and key not in s:
+            last = float(s[before[-1]])
+            chg = num(x["chg"]) if x["chg"] else None
+            if float(price) == last and chg != 0:
+                continue  # 休場日: 前回と同じ終値なので足さない
+            if chg is not None and before[-1] == weekday_before(day).isoformat():
+                ratio = (float(price) - chg) / last
+                if not 0.8 < ratio < 1.25:  # 株式分割など。過去の値を今の基準にそろえる
+                    for d in before:
+                        s[d] = f"{float(s[d]) * ratio:.10g}"
+                    warn.append(f"{x['name']}({x['code']}): 株式分割などとみて過去の履歴を{ratio:.4g}倍に調整")
+        s[key] = price
+    dates = sorted({d for s in data.values() for d in s})[-keep:]
+    h["dates"] = ",".join(dates)
+    h["v"] = {k: ",".join(s.get(d, "") for d in dates) for k, s in data.items()}
+    return len(dates)
 
 
 def main():
@@ -136,6 +184,8 @@ def main():
         x["price"], x["chg"], x["pct"] = v
     q["asOf"], q["updatedAt"] = t.get("asOf", ""), t["updatedAt"]
 
+    days = add_history(q, t["date"], t.get("asOf", ""), warn)
+
     path.write_text(json.dumps(d, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
 
     if a.page:
@@ -148,7 +198,7 @@ def main():
         pathlib.Path(a.page).write_text(html, encoding="utf-8")
 
     ok = sum(x["price"] is not None for x in q["items"])
-    print(f"記事 {len(d['items'])} / スキル {len(skills)} / AIスキル {len(ai_skills)} / 用語 {len(terms)} / 株価 {ok}/{len(q['items'])}")
+    print(f"記事 {len(d['items'])} / スキル {len(skills)} / AIスキル {len(ai_skills)} / 用語 {len(terms)} / 株価 {ok}/{len(q['items'])} / 履歴 {days}日")
     for w in warn[:40]:
         print("注意:", w)
     if len(warn) > 40:

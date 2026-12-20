@@ -4,7 +4,7 @@
 
 - `index.html` … アプリ本体(「ニュース」「スキル」「株価」の3タブ。「スキル」は「コンサル」「AI開発」「用語集」に分かれます)。データは `news.json` を読み込みます
 - `news.json` … 毎朝の自動更新で書き換わるデータ(ニュース・指数・今日のポイント・スキル履歴)
-- `tools/update_data.py` … 毎朝の更新で `news.json` を作るスクリプト。銘柄一覧と過去のスキルを保ったまま、今日の値だけを入れます
+- `tools/update_data.py` … 毎朝の更新で `news.json` を作るスクリプト。銘柄一覧と過去のスキルを保ったまま、今日の値だけを入れます。株価チャート用の終値の履歴(`quotes.hist`、最大260営業日)にも1日分を足します
 - `tools/ai_skill_roadmap.md` … AI開発スキルで扱うテーマの順番。毎朝の更新が上から1つずつ選びます
 - `manifest.json` / `sw.js` / `icons/` … ホーム画面に追加するための設定
 - `widget/scriptable-widget.js` … iPhoneウィジェット(Scriptableアプリ用)
