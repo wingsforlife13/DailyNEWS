@@ -5,14 +5,15 @@
 
 today.json: {"date","updatedAt","brief","items":[...],"skill":{...},"extraSkills":[...],
              "aiSkill":{...},"extraAiSkills":[...],
+             "terms":[{"term","aliases":[...],"category","desc","why"}],"extraTerms":[...],
              "asOf":"12/18(金)","prices":{"id":["価格","前日比","前日比%"]}}
-             (skill / extraSkills / aiSkill / extraAiSkills / prices は省略可)
+             (skill / extraSkills / aiSkill / extraAiSkills / terms / extraTerms / prices は省略可)
 n225.txt  : 1行に「コード|現値|前日比|騰落率」。日経225の全銘柄
 
-quotes.items の銘柄・並び・名前と、過去の skills / aiSkills は変更しない。
+quotes.items の銘柄・並び・名前と、過去の skills / aiSkills / terms は変更しない。
 今日の値がない銘柄、計算が合わない銘柄は「取得できず」(null)にする。
 """
-import argparse, json, pathlib, re, sys
+import argparse, json, pathlib, re, sys, unicodedata
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 NUM = re.compile(r"^\d[\d,]*(\.\d+)?$")
@@ -86,6 +87,27 @@ def main():
         sys.exit("aiSkill.category が不正: " + str(ai.get("category")))
     ai_skills = merge("aiSkills", ai, t.get("extraAiSkills"), "aiSkill")
 
+    # 用語集: 過去分は残し、まだない用語だけ追加する(今日追加した用語は書き直せる)
+    terms = d.setdefault("terms", [])
+
+    def key(s):
+        return re.sub(r"[\s・()()]", "", unicodedata.normalize("NFKC", s)).lower()
+
+    for g in t.get("extraTerms", []) + [dict(x, date=t["date"]) for x in t.get("terms", [])]:
+        if g.get("category") not in CATS or not g.get("term") or not g.get("desc"):
+            sys.exit("用語の形式が不正: " + str(g.get("term")))
+        names = {key(x) for x in [g["term"], *g.get("aliases", [])]}
+        old = next((i for i, x in enumerate(terms) if key(x["term"]) == key(g["term"])), None)
+        if old is not None:
+            if terms[old]["date"] == g["date"]:
+                terms[old] = g
+            continue
+        dup = next((x["term"] for x in terms if names & {key(y) for y in [x["term"], *x.get("aliases", [])]}), None)
+        if dup:
+            warn.append(f"用語「{g['term']}」は「{dup}」と重なるため追加せず")
+            continue
+        terms.append(g)
+
     # 株価
     q = d["quotes"]
     by_id = {x["id"]: x for x in q["items"]}
@@ -126,7 +148,7 @@ def main():
         pathlib.Path(a.page).write_text(html, encoding="utf-8")
 
     ok = sum(x["price"] is not None for x in q["items"])
-    print(f"記事 {len(d['items'])} / スキル {len(skills)} / AIスキル {len(ai_skills)} / 株価 {ok}/{len(q['items'])}")
+    print(f"記事 {len(d['items'])} / スキル {len(skills)} / AIスキル {len(ai_skills)} / 用語 {len(terms)} / 株価 {ok}/{len(q['items'])}")
     for w in warn[:40]:
         print("注意:", w)
     if len(warn) > 40:

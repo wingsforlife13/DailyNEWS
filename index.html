@@ -198,15 +198,33 @@ details.ar summary::-webkit-details-marker{display:none}
 .bl li{position:relative;padding-left:16px;font-size:13.5px;line-height:1.7}
 .bl li::before{content:"";position:absolute;left:3px;top:.72em;width:5px;height:5px;border-radius:50%;background:var(--c)}
 .ar .bdy{padding:0 16px 16px 16px!important}
-.seg.sub{grid-template-columns:repeat(2,1fr);margin:16px 16px 0}
-.seg.sub i{width:calc((100% - 8px)/2);transform:none!important}
+.seg.sub{margin:16px 16px 0}
+.seg.sub i{transform:none!important}
 #vSkill[data-k=ai] .seg.sub i{transform:translateX(100%)!important}
+#vSkill[data-k=term] .seg.sub i{transform:translateX(200%)!important}
+#vSkill[data-k=term]>:not(.seg):not(#vTerm){display:none}
+#vSkill:not([data-k=term])>#vTerm{display:none}
+#vTerm .srch{display:block;width:calc(100% - 32px);margin:14px 16px 2px;font-size:16px}
+.tl{display:grid;gap:10px;padding:0 16px}
+.tc{--c:#868e96;background:var(--surface);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow);padding:14px 16px}
+.tc h4{margin:7px 0 0;font-size:16.5px;line-height:1.45;font-weight:800;letter-spacing:-.01em}
+.tc p,.tsp p{margin:6px 0 0;font-size:14px;line-height:1.75}
+.tc .wy,.tsp .wy{color:var(--sub);font-size:13px}
+.tc .badge,.tsp .badge{padding:4px 9px}
+.tms{display:flex;flex-wrap:wrap;gap:7px;margin-top:11px}
+.tm{border:1px solid color-mix(in srgb,var(--c) 32%,transparent);background:color-mix(in srgb,var(--c) 9%,transparent);color:inherit;border-radius:999px;padding:8px 11px;font:700 12px/1.1 inherit;font-family:inherit;cursor:pointer}
+.tm::before{content:"?";display:inline-grid;place-items:center;width:14px;height:14px;margin-right:5px;border-radius:50%;background:var(--c);color:#fff;font-size:10px;font-weight:800}
+.panel.tsp{height:auto;max-height:80%;padding:20px 20px calc(22px + env(safe-area-inset-bottom));overflow-y:auto}
+.tsp h3{margin:10px 0 0;font-size:20px;line-height:1.4;font-weight:800}
+.tsp p{font-size:15px}.tsp .wy{font-size:13.5px}
+.tsp .done{margin-top:18px;padding:14px;width:100%;border-radius:14px;font-size:14px}
 .pr{margin:0;padding:13px 14px;border-radius:14px;background:var(--chip);font:500 13px/1.75 inherit;font-family:inherit;white-space:pre-wrap;overflow-wrap:anywhere}
 .cp{margin-top:8px;border:0;border-radius:999px;padding:11px 16px;background:var(--c);color:#fff;font:800 13px/1 inherit;cursor:pointer}
 .cp:active{transform:scale(.97)}
 </style>
 <section class="wrap" id="vSkill" data-k="biz">
-  <div class="seg sub" id="skSeg" role="tablist" aria-label="スキルの種類"><i></i><button data-k="biz" role="tab">コンサル<em hidden></em></button><button data-k="ai" role="tab">AI開発<em hidden></em></button></div>
+  <div class="seg sub" id="skSeg" role="tablist" aria-label="スキルの種類"><i></i><button data-k="biz" role="tab">コンサル<em hidden></em></button><button data-k="ai" role="tab">AI開発<em hidden></em></button><button data-k="term" role="tab">用語集<em hidden></em></button></div>
+  <div id="vTerm"><input class="srch" id="tq" type="search" placeholder="用語や解説の言葉で検索" aria-label="用語を検索" autocomplete="off"><nav class="chips" id="tChips" aria-label="分野で絞り込み"></nav><div id="tList"></div></div>
   <div class="stats" id="stats"></div>
   <div id="todayBox"></div>
   <div class="sh"><h3>これまでのスキル</h3><span id="archCount"></span></div>
@@ -265,6 +283,7 @@ details.ar summary::-webkit-details-marker{display:none}
   <nav class="chips pf" id="pf" aria-label="銘柄の種類で絞り込み"></nav>
   <p class="pnote">日経平均の225銘柄から選べます。★を押すと「常に表示」になり、どのタブでも画面上部に出ます(最大6つ)。チェックすると「株価」タブに並びます。</p>
   <div class="pbody" id="pbody"></div></div></div>
+<div class="sheet" id="tSheet" hidden><div class="sheet-bg" data-x></div><div class="panel tsp" role="dialog" aria-modal="true" aria-label="用語の解説"><div id="tBody"></div><button class="done" data-x>閉じる</button></div></div>
 <div class="toast" id="toast"></div>
 <main class="wrap" id="main"><div class="sk"></div><div class="sk"></div><div class="sk"></div></main>
 <footer id="foot"></footer>
@@ -316,7 +335,7 @@ function renderList(){
     const c=by[it.category]||{label:"",color:"#868e96"};const hero=n===0;
     return `<a class="card ${hero?"hero":""} ${readSet.has(it.link)?"read":""}" style="--c:${esc(c.color)};--i:${Math.min(n,10)}" href="${esc(safeUrl(it.link))}" target="_blank" rel="noopener noreferrer" data-u="${esc(it.link)}">
       <div class="top"><span><span class="badge">${svg(it.category)}${esc(c.label)}</span>${it.must?'<span class="mu">必読</span>':""}</span><span class="when">${esc([rel(it),it.read?"約"+it.read+"分":""].filter(Boolean).join(" ・ "))}</span></div>
-      <div class="title">${esc(it.title)}</div>${it.summary?`<p class="sum">${esc(it.summary)}</p>`:""}
+      <div class="title">${esc(it.title)}</div>${it.summary?`<p class="sum">${esc(it.summary)}</p>`:""}${tmHtml(it)}
       <div class="foot"><span class="src"><i>${esc((it.source||"?").slice(0,1))}</i><span>${esc(it.source||"")}</span></span><span class="go">記事を読む<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></span></div></a>`}).join("");
 }
 function setFilter(id,scroll=true){
@@ -345,7 +364,7 @@ async function load(){
   setTimeout(()=>$("rf").classList.remove("spin"),400);
 }
 $("chips").addEventListener("click",e=>{const b=e.target.closest(".chip");if(b)setFilter(b.dataset.id)});
-$("main").addEventListener("click",e=>{const a=e.target.closest(".card");if(a){markRead(a.dataset.u);a.classList.add("read")}});
+$("main").addEventListener("click",e=>{const g=e.target.closest(".tm");if(g){e.preventDefault();openTerm(g.dataset.g);return}const a=e.target.closest(".card");if(a){markRead(a.dataset.u);a.classList.add("read")}});
 $("rf").addEventListener("click",()=>{$("rf").dataset.re=1;load()});
 addEventListener("visibilitychange",()=>{if(!document.hidden&&data&&data.date!==new Date(Date.now()+324e5).toISOString().slice(0,10)){$("rf").dataset.re=1;load();delete $("rf").dataset.re}});
 // 横スワイプで分野を切り替え
@@ -369,7 +388,7 @@ $("seg").addEventListener("click",e=>{const b=e.target.closest("button");if(b)se
 const SKC0=[{id:"issue",label:"論点・仮説思考",color:"#f76707"},{id:"comm",label:"伝える技術",color:"#1c7ed6"},{id:"client",label:"クライアント対応",color:"#2f9e44"},{id:"team",label:"チーム運営・育成",color:"#7048e8"},{id:"pm",label:"プロジェクト管理",color:"#e03131"},{id:"biz",label:"案件開拓・提案",color:"#c2255c"},{id:"fin",label:"数字・財務",color:"#0c8599"},{id:"know",label:"業界・テーマ知識",color:"#868e96"}];
 const KW={issue:["論点","仮説","イシュー","問い","MECE","構造化","ロジック"],comm:["ストーリー","資料","スライド","プレゼン","伝え","要約","結論"],client:["クライアント","顧客","ステークホルダー","経営層","合意","信頼","期待値"],team:["チーム","育成","フィードバック","メンタ","1on1","権限委譲","評価"],pm:["プロジェクト","スケジュール","リスク","品質","進捗","WBS","マイルストーン"],biz:["提案","案件","営業","見積","価格","受注","パイプライン"],fin:["財務","P/L","ROI","NPV","収益","コスト","KPI","定量","モデル"],know:["業界","市場","トレンド","テーマ","規制","競合","技術"]};
 const AIC0=[{id:"aibase",label:"開発の基礎",color:"#1c7ed6"},{id:"aidesign",label:"エージェント設計",color:"#7048e8"},{id:"aiprompt",label:"AIへの頼み方",color:"#f76707"},{id:"aidebug",label:"デバッグ",color:"#e03131"},{id:"aitest",label:"テスト・評価",color:"#2f9e44"},{id:"aisafe",label:"安全・運用",color:"#0c8599"},{id:"aipm",label:"進め方・判断",color:"#c2255c"}];
-let skt="biz";try{skt=localStorage.getItem("skt")==="ai"?"ai":"biz"}catch(e){}
+let skt="biz";try{const v=localStorage.getItem("skt");if(v==="ai"||v==="term")skt=v}catch(e){}
 const skList=k=>(k==="ai"?data.aiSkills:data.skills)||[];
 const lk=(x,k=skt)=>(k==="ai"?"ai:":"")+x.date; // 学習済みの記録キー
 const newest=k=>skList(k).slice().sort((a,b)=>String(b.date).localeCompare(String(a.date))).sort((a,b)=>(b.date===data.date)-(a.date===data.date))[0];
@@ -397,9 +416,10 @@ const ptsHtml=a=>`<ol class="pts">${(a||[]).map(t=>`<li>${esc(t)}</li>`).join(""
 function renderSkills(){
   const cats=Object.fromEntries(skCats().map(c=>[c.id,c]));
   $("vSkill").dataset.k=skt;
-  const un=k=>{const n=newest(k);return!!n&&!learned.has(lk(n,k))};
+  const un=k=>{if(k==="term")return false;const n=newest(k);return!!n&&!learned.has(lk(n,k))};
   document.querySelectorAll("#skSeg button").forEach(b=>{b.setAttribute("aria-selected",b.dataset.k===skt);b.querySelector("em").hidden=!un(b.dataset.k)});
   $("segDot").hidden=!un("biz")&&!un("ai");
+  if(skt==="term"){renderTerms();return}
   const list=skList(skt).map(x=>({...x,category:classify(x)})).sort((a,b)=>String(b.date).localeCompare(String(a.date)));
   const today=data.date,dn=d=>Math.floor(Date.parse(d+"T00:00:00Z")/86400000);
   const days=[...new Set(list.map(x=>x.date))];let streak=0;
@@ -437,6 +457,46 @@ $("vSkill").addEventListener("click",async e=>{const b=e.target.closest(".cp");i
   try{await navigator.clipboard.writeText(el.textContent);ok=true}catch(x){
     const g=getSelection(),n=document.createRange();n.selectNodeContents(el);g.removeAllRanges();g.addRange(n);try{ok=document.execCommand("copy")}catch(y){}if(ok)g.removeAllRanges()}
   toast(ok?"依頼文をコピーしました":"コピーできませんでした。選択された文を長押ししてコピーしてください")});
+
+/* ===== 用語集 ===== */
+const terms=()=>data.terms||[];
+const tCat=g=>data.categories.find(c=>c.id===g.category)||{label:"",color:"#868e96"};
+// 記事の文中に出てくる用語を探す。長い語を優先し、英数字は語の途中に当てない
+function termsOf(it){
+  const t=(it.title||"")+"。"+(it.summary||""),an=/[A-Za-z0-9]/,hit=[];
+  for(const g of terms())for(const w of[g.term,...(g.aliases||[])]){
+    for(let i=t.indexOf(w);w&&i>=0;i=t.indexOf(w,i+1)){
+      if((an.test(w[0])&&an.test(t[i-1]||""))||(an.test(w[w.length-1])&&an.test(t[i+w.length]||"")))continue;
+      hit.push({g,i,e:i+w.length})}}
+  const used=[];
+  hit.sort((a,b)=>(b.e-b.i)-(a.e-a.i)).forEach(h=>{if(!used.some(u=>h.i<u.e&&u.i<h.e))used.push(h)});
+  return[...new Set(used.sort((a,b)=>a.i-b.i).map(h=>h.g))]}
+function tmHtml(it){const a=termsOf(it).slice(0,5);
+  return a.length?`<div class="tms">${a.map(g=>`<button type="button" class="tm" data-g="${esc(g.term)}">${esc(g.term)}</button>`).join("")}</div>`:""}
+const tInner=(g,h)=>{const c=tCat(g);return `<span class="badge" style="--c:${esc(c.color)}">${svg(g.category)}${esc(c.label)}</span><${h}>${esc(g.term)}</${h}><p>${esc(g.desc)}</p>${g.why?`<p class="wy">ニュースでの見方:${esc(g.why)}</p>`:""}`};
+let tBack=null;
+function openTerm(n){const g=terms().find(x=>x.term===n);if(!g)return;tBack=document.activeElement;$("tBody").innerHTML=tInner(g,"h3");$("tSheet").hidden=false;$("tSheet").querySelector(".done").focus({preventScroll:true})}
+const closeTerm=()=>{$("tSheet").hidden=true;tBack&&tBack.focus&&tBack.focus({preventScroll:true})};
+$("tSheet").addEventListener("click",e=>{if(e.target.closest("[data-x]"))closeTerm()});
+addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("tSheet").hidden)closeTerm()});
+let tf="all";
+function renderTerms(){
+  const all=terms().slice().sort((a,b)=>String(b.date).localeCompare(String(a.date)));
+  if(!all.length){$("tChips").innerHTML="";$("tList").innerHTML='<div class="nofill">まだ用語がありません。<br>毎朝のニュースから追加されます。</div>';return}
+  const chips=[{id:"all",label:"すべて",n:all.length}].concat(data.categories.map(c=>({...c,n:all.filter(g=>g.category===c.id).length})).filter(c=>c.n));
+  if(!chips.some(c=>c.id===tf))tf="all";
+  $("tChips").innerHTML=chips.map(c=>`<button class="chip ${c.id===tf?"on":""}" data-id="${esc(c.id)}" style="${c.color?"--c:"+esc(c.color):""}">${svg(c.id)}${esc(c.label)}<span class="n">${c.n}</span></button>`).join("");
+  const k=nk($("tq").value);
+  const shown=all.filter(g=>(tf==="all"||g.category===tf)&&(!k||nk([g.term,...(g.aliases||[]),g.desc,g.why].join(" ")).includes(k)));
+  if(!shown.length){$("tList").innerHTML='<div class="nofill">見つかりませんでした。</div>';return}
+  let h="",d="";
+  for(const g of shown){if(g.date!==d){const n=shown.filter(x=>x.date===g.date).length;
+      h+=`${d?"</div>":""}<div class="qg">${g.date===data.date?"今日のニュースから":Number(g.date.slice(5,7))+"月"+Number(g.date.slice(8,10))+"日のニュースから"} ・ ${n}語</div><div class="tl">`;d=g.date}
+    h+=`<div class="tc">${tInner(g,"h4")}</div>`}
+  $("tList").innerHTML=h+"</div>";
+}
+$("tq").addEventListener("input",renderTerms);
+$("tChips").addEventListener("click",e=>{const b=e.target.closest(".chip");if(b){tf=b.dataset.id;renderTerms()}});
 
 /* ===== 株価(ウォッチリストと常時表示) ===== */
 const QG=[["index","指数・為替"],["jp","日本株"],["us","米国株"]];
@@ -522,14 +582,15 @@ function renderPlan(){
   const a=sm("biz"),ai=sm("ai");
   const b=mins(data.items.reduce((s,i)=>s+(i.title||"").length+(i.summary||"").length,0));
   const c=data.items.filter(i=>i.must).reduce((s,i)=>s+(Number(i.read)||0),0);
-  const total=a+ai+b+c;
+  const g=mins(terms().filter(x=>x.date===data.date).reduce((s,x)=>s+(x.term+x.desc+(x.why||"")).length,0));
+  const total=a+ai+b+g+c;
   if(!total){box.hidden=true;return}
   box.hidden=false;
   const den=Math.max(total,target);const w=v=>(v/den*100).toFixed(1)+"%";
   box.innerHTML=`<div class="plan-h"><b>今日の読書</b><span>目標 ${target}分</span></div>
     <div class="plan-h" style="margin-top:2px"><strong>約${total}<small>分</small></strong></div>
-    <div class="bar3"><i style="width:${w(a)};background:#f76707"></i><i style="width:${w(ai)};background:#7048e8"></i><i style="width:${w(b)};background:#1c7ed6"></i><i style="width:${w(c)};background:#f08c00"></i></div>
-    <div class="legend"><em style="--c:#f76707">コンサル ${a}分</em>${ai?`<em style="--c:#7048e8">AI開発 ${ai}分</em>`:""}<em style="--c:#1c7ed6">ニュース要約 ${b}分</em><em style="--c:#f08c00">必読記事 ${c}分</em></div>`;
+    <div class="bar3"><i style="width:${w(a)};background:#f76707"></i><i style="width:${w(ai)};background:#7048e8"></i><i style="width:${w(b)};background:#1c7ed6"></i><i style="width:${w(g)};background:#2f9e44"></i><i style="width:${w(c)};background:#f08c00"></i></div>
+    <div class="legend"><em style="--c:#f76707">コンサル ${a}分</em>${ai?`<em style="--c:#7048e8">AI開発 ${ai}分</em>`:""}<em style="--c:#1c7ed6">ニュース要約 ${b}分</em>${g?`<em style="--c:#2f9e44">用語 ${g}分</em>`:""}<em style="--c:#f08c00">必読記事 ${c}分</em></div>`;
 }
 
 setTab(tab,false);
