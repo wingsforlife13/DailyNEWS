@@ -198,8 +198,15 @@ details.ar summary::-webkit-details-marker{display:none}
 .bl li{position:relative;padding-left:16px;font-size:13.5px;line-height:1.7}
 .bl li::before{content:"";position:absolute;left:3px;top:.72em;width:5px;height:5px;border-radius:50%;background:var(--c)}
 .ar .bdy{padding:0 16px 16px 16px!important}
+.seg.sub{grid-template-columns:repeat(2,1fr);margin:16px 16px 0}
+.seg.sub i{width:calc((100% - 8px)/2);transform:none!important}
+#vSkill[data-k=ai] .seg.sub i{transform:translateX(100%)!important}
+.pr{margin:0;padding:13px 14px;border-radius:14px;background:var(--chip);font:500 13px/1.75 inherit;font-family:inherit;white-space:pre-wrap;overflow-wrap:anywhere}
+.cp{margin-top:8px;border:0;border-radius:999px;padding:11px 16px;background:var(--c);color:#fff;font:800 13px/1 inherit;cursor:pointer}
+.cp:active{transform:scale(.97)}
 </style>
-<section class="wrap" id="vSkill">
+<section class="wrap" id="vSkill" data-k="biz">
+  <div class="seg sub" id="skSeg" role="tablist" aria-label="スキルの種類"><i></i><button data-k="biz" role="tab">コンサル<em hidden></em></button><button data-k="ai" role="tab">AI開発<em hidden></em></button></div>
   <div class="stats" id="stats"></div>
   <div id="todayBox"></div>
   <div class="sh"><h3>これまでのスキル</h3><span id="archCount"></span></div>
@@ -361,7 +368,12 @@ $("seg").addEventListener("click",e=>{const b=e.target.closest("button");if(b)se
 
 const SKC0=[{id:"issue",label:"論点・仮説思考",color:"#f76707"},{id:"comm",label:"伝える技術",color:"#1c7ed6"},{id:"client",label:"クライアント対応",color:"#2f9e44"},{id:"team",label:"チーム運営・育成",color:"#7048e8"},{id:"pm",label:"プロジェクト管理",color:"#e03131"},{id:"biz",label:"案件開拓・提案",color:"#c2255c"},{id:"fin",label:"数字・財務",color:"#0c8599"},{id:"know",label:"業界・テーマ知識",color:"#868e96"}];
 const KW={issue:["論点","仮説","イシュー","問い","MECE","構造化","ロジック"],comm:["ストーリー","資料","スライド","プレゼン","伝え","要約","結論"],client:["クライアント","顧客","ステークホルダー","経営層","合意","信頼","期待値"],team:["チーム","育成","フィードバック","メンタ","1on1","権限委譲","評価"],pm:["プロジェクト","スケジュール","リスク","品質","進捗","WBS","マイルストーン"],biz:["提案","案件","営業","見積","価格","受注","パイプライン"],fin:["財務","P/L","ROI","NPV","収益","コスト","KPI","定量","モデル"],know:["業界","市場","トレンド","テーマ","規制","競合","技術"]};
-const skCats=()=>data.skillCategories&&data.skillCategories.length?data.skillCategories:SKC0;
+const AIC0=[{id:"aibase",label:"開発の基礎",color:"#1c7ed6"},{id:"aidesign",label:"エージェント設計",color:"#7048e8"},{id:"aiprompt",label:"AIへの頼み方",color:"#f76707"},{id:"aidebug",label:"デバッグ",color:"#e03131"},{id:"aitest",label:"テスト・評価",color:"#2f9e44"},{id:"aisafe",label:"安全・運用",color:"#0c8599"},{id:"aipm",label:"進め方・判断",color:"#c2255c"}];
+let skt="biz";try{skt=localStorage.getItem("skt")==="ai"?"ai":"biz"}catch(e){}
+const skList=k=>(k==="ai"?data.aiSkills:data.skills)||[];
+const lk=(x,k=skt)=>(k==="ai"?"ai:":"")+x.date; // 学習済みの記録キー
+const newest=k=>skList(k).slice().sort((a,b)=>String(b.date).localeCompare(String(a.date))).sort((a,b)=>(b.date===data.date)-(a.date===data.date))[0];
+const skCats=()=>skt==="ai"?(data.aiSkillCategories&&data.aiSkillCategories.length?data.aiSkillCategories:AIC0):(data.skillCategories&&data.skillCategories.length?data.skillCategories:SKC0);
 function classify(x){const ids=skCats().map(c=>c.id);if(ids.includes(x.category))return x.category;
   const t=(x.title||"")+(x.summary||"")+(x.points||[]).join("");let best=ids.includes("know")?"know":ids[0],n=0;
   for(const[k,w]of Object.entries(KW)){const h=w.reduce((a,v)=>a+(t.includes(v)?1:0),0);if(h>n&&ids.includes(k)){best=k;n=h}}return best}
@@ -373,30 +385,35 @@ const bl=a=>`<ul class="bl">${(a||[]).map(t=>`<li>${esc(t)}</li>`).join("")}</ul
 const sec=(l,h)=>h?`<div class="sec"><h4>${l}</h4>${h}</div>`:"";
 function skBody(x){const L=a=>a&&a.length;
   return (x.background?sec("背景:なぜ今これが重要か",`<p>${esc(x.background)}</p>`):"")
+   +(L(x.terms)?sec("ことばの意味",bl(x.terms)):"")
    +(L(x.points)?sec("要点",ptsHtml(x.points)):"")
    +(x.case?sec("ケースで理解する",`<p>${esc(x.case)}</p>`):"")
    +(L(x.pitfalls)?sec("よくある失敗",bl(x.pitfalls)):"")
    +(L(x.steps)?sec("実践ステップ",ptsHtml(x.steps)):"")
    +(L(x.check)?sec("セルフチェック",bl(x.check)):"")
+   +(x.prompt?sec("ChatGPTにそのまま使える依頼文",`<p class="pr">${esc(x.prompt)}</p><button class="cp" type="button">依頼文をコピー</button>`):"")
    +(x.action?`<div class="act"><b>明日からの実践</b><p>${esc(x.action)}</p></div>`:"")}
 const ptsHtml=a=>`<ol class="pts">${(a||[]).map(t=>`<li>${esc(t)}</li>`).join("")}</ol>`;
 function renderSkills(){
   const cats=Object.fromEntries(skCats().map(c=>[c.id,c]));
-  const list=(data.skills||[]).map(x=>({...x,category:classify(x)})).sort((a,b)=>String(b.date).localeCompare(String(a.date)));
+  $("vSkill").dataset.k=skt;
+  const un=k=>{const n=newest(k);return!!n&&!learned.has(lk(n,k))};
+  document.querySelectorAll("#skSeg button").forEach(b=>{b.setAttribute("aria-selected",b.dataset.k===skt);b.querySelector("em").hidden=!un(b.dataset.k)});
+  $("segDot").hidden=!un("biz")&&!un("ai");
+  const list=skList(skt).map(x=>({...x,category:classify(x)})).sort((a,b)=>String(b.date).localeCompare(String(a.date)));
   const today=data.date,dn=d=>Math.floor(Date.parse(d+"T00:00:00Z")/86400000);
   const days=[...new Set(list.map(x=>x.date))];let streak=0;
   if(days.length&&dn(today)-dn(days[0])<=1){streak=1;let cur=dn(days[0]);for(let i=1;i<days.length;i++){if(cur-dn(days[i])===1){streak++;cur=dn(days[i])}else break}}
-  const done=list.filter(x=>learned.has(x.date)).length;
+  const done=list.filter(x=>learned.has(lk(x))).length;
   $("stats").innerHTML=`<div class="st"><b>${list.length}<small>件</small></b><span>積み上げ</span></div><div class="st"><b>${streak}<small>日</small></b><span>連続</span></div><div class="st"><b>${done}<small>/${list.length}</small></b><span>学習済み</span></div>`;
   const t=list.find(x=>x.date===today)||list[0];
-  $("segDot").hidden=!t||learned.has(t.date);
   if(!t){$("todayBox").innerHTML='<div class="nofill">まだスキルがありません。<br>毎朝1つずつ追加されます。</div>';$("arch").innerHTML="";$("skChips").innerHTML="";$("archCount").textContent="";return}
   const c=cats[t.category]||{label:"",color:"#f76707"};
   $("todayBox").innerHTML=`<article class="today" style="--c:${esc(c.color)}">
     <div class="lb"><span class="badge" style="--c:${esc(c.color)}">${esc(c.label)}</span>${t.date===today?"今日のスキル":"最新のスキル"}${t.level?" ・ "+esc(t.level)+"向け":""}</div>
     <h2>${esc(t.title)}</h2><p class="sm">${esc(t.summary)}</p>${skBody(t)}
     ${t.framework?`<p class="tie">使えるフレーム: ${esc(t.framework)}</p>`:""}${t.tie?`<p class="tie">今日のニュースとの接点: ${esc(t.tie)}</p>`:""}
-    <button class="learn ${learned.has(t.date)?"done":""}" data-d="${esc(t.date)}">${learned.has(t.date)?"✓ 学習済み":"学習済みにする"}</button></article>`;
+    <button class="learn ${learned.has(lk(t))?"done":""}" data-d="${esc(lk(t))}">${learned.has(lk(t))?"✓ 学習済み":"学習済みにする"}</button></article>`;
   const rest=list.filter(x=>x!==t);
   const cnt=id=>rest.filter(x=>x.category===id).length;
   const chips=[{id:"all",label:"すべて",n:rest.length}].concat(skCats().map(c=>({...c,n:cnt(c.id)})).filter(c=>c.n>0));
@@ -408,13 +425,18 @@ function renderSkills(){
   let html="",mo="";
   for(const x of shown){const m=x.date.slice(0,4)+"年"+Number(x.date.slice(5,7))+"月";if(m!==mo){html+=`${mo?"</div>":""}<div class="mo">${m}</div><div class="arch">`;mo=m}
     const k=cats[x.category]||{label:"",color:"#868e96"};
-    html+=`<details class="ar ${learned.has(x.date)?"ld":""}" style="--c:${esc(k.color)}"><summary><div class="dd"><b>${Number(x.date.slice(8,10))}</b><span>${Number(x.date.slice(5,7))}月</span></div><div class="tx"><span class="bd">${esc(k.label)}</span><span class="tt">${esc(x.title)}</span></div><span class="ck"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span></summary>
+    html+=`<details class="ar ${learned.has(lk(x))?"ld":""}" style="--c:${esc(k.color)}"><summary><div class="dd"><b>${Number(x.date.slice(8,10))}</b><span>${Number(x.date.slice(5,7))}月</span></div><div class="tx"><span class="bd">${esc(k.label)}</span><span class="tt">${esc(x.title)}</span></div><span class="ck"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span></summary>
       <div class="bdy">${esc(x.summary)}${skBody(x)}</div></details>`}
   $("arch").innerHTML=html+"</div>";
 }
 $("todayBox").addEventListener("click",e=>{const b=e.target.closest(".learn");if(!b)return;const d=b.dataset.d;learned.has(d)?learned.delete(d):learned.add(d);saveLearned();renderSkills()});
 $("skChips").addEventListener("click",e=>{const b=e.target.closest(".chip");if(!b)return;skf=b.dataset.id;try{localStorage.setItem("skf",skf)}catch(x){}renderSkills()});
 $("arch").addEventListener("toggle",()=>{},true);
+$("skSeg").addEventListener("click",e=>{const b=e.target.closest("button");if(!b||b.dataset.k===skt)return;skt=b.dataset.k;skf="all";try{localStorage.setItem("skt",skt)}catch(x){}renderSkills()});
+$("vSkill").addEventListener("click",async e=>{const b=e.target.closest(".cp");if(!b)return;const el=b.previousElementSibling;let ok=false;
+  try{await navigator.clipboard.writeText(el.textContent);ok=true}catch(x){
+    const g=getSelection(),n=document.createRange();n.selectNodeContents(el);g.removeAllRanges();g.addRange(n);try{ok=document.execCommand("copy")}catch(y){}if(ok)g.removeAllRanges()}
+  toast(ok?"依頼文をコピーしました":"コピーできませんでした。選択された文を長押ししてコピーしてください")});
 
 /* ===== 株価(ウォッチリストと常時表示) ===== */
 const QG=[["index","指数・為替"],["jp","日本株"],["us","米国株"]];
@@ -493,22 +515,21 @@ $("pins").addEventListener("click",e=>{if(e.target.closest("[data-go]"))setTab("
 /* ===== 読書時間(目標に合わせた内訳) ===== */
 const CPM=450; // 日本語を画面で読む速さの目安(字/分)
 const mins=n=>n?Math.max(1,Math.round(n/CPM)):0;
-function skChars(x){return[x.title,x.summary,x.background,x.case,x.action,...(x.points||[]),...(x.pitfalls||[]),...(x.steps||[]),...(x.check||[])].filter(Boolean).join("").length}
+function skChars(x){return[x.title,x.summary,x.background,x.case,x.action,x.prompt,...(x.terms||[]),...(x.points||[]),...(x.pitfalls||[]),...(x.steps||[]),...(x.check||[])].filter(Boolean).join("").length}
 function renderPlan(){
   const box=$("plan"),target=Number(data.targetMin)||45;
-  const sk=(data.skills||[]).slice().sort((a,b)=>String(b.date).localeCompare(String(a.date)));
-  const t=sk.find(x=>x.date===data.date)||sk[0];
-  const a=t?mins(skChars(t)):0;
+  const sm=k=>{const t=newest(k);return t?mins(skChars(t)):0};
+  const a=sm("biz"),ai=sm("ai");
   const b=mins(data.items.reduce((s,i)=>s+(i.title||"").length+(i.summary||"").length,0));
   const c=data.items.filter(i=>i.must).reduce((s,i)=>s+(Number(i.read)||0),0);
-  const total=a+b+c;
+  const total=a+ai+b+c;
   if(!total){box.hidden=true;return}
   box.hidden=false;
   const den=Math.max(total,target);const w=v=>(v/den*100).toFixed(1)+"%";
   box.innerHTML=`<div class="plan-h"><b>今日の読書</b><span>目標 ${target}分</span></div>
     <div class="plan-h" style="margin-top:2px"><strong>約${total}<small>分</small></strong></div>
-    <div class="bar3"><i style="width:${w(a)};background:#f76707"></i><i style="width:${w(b)};background:#1c7ed6"></i><i style="width:${w(c)};background:#f08c00"></i></div>
-    <div class="legend"><em style="--c:#f76707">スキル ${a}分</em><em style="--c:#1c7ed6">ニュース要約 ${b}分</em><em style="--c:#f08c00">必読記事 ${c}分</em></div>`;
+    <div class="bar3"><i style="width:${w(a)};background:#f76707"></i><i style="width:${w(ai)};background:#7048e8"></i><i style="width:${w(b)};background:#1c7ed6"></i><i style="width:${w(c)};background:#f08c00"></i></div>
+    <div class="legend"><em style="--c:#f76707">コンサル ${a}分</em>${ai?`<em style="--c:#7048e8">AI開発 ${ai}分</em>`:""}<em style="--c:#1c7ed6">ニュース要約 ${b}分</em><em style="--c:#f08c00">必読記事 ${c}分</em></div>`;
 }
 
 setTab(tab,false);

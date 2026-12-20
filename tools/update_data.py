@@ -4,11 +4,12 @@
   python3 -I tools/update_data.py --today today.json [--n225 n225.txt] [--page page.html]
 
 today.json: {"date","updatedAt","brief","items":[...],"skill":{...},"extraSkills":[...],
+             "aiSkill":{...},"extraAiSkills":[...],
              "asOf":"12/18(金)","prices":{"id":["価格","前日比","前日比%"]}}
-             (skill / extraSkills / prices は省略可)
+             (skill / extraSkills / aiSkill / extraAiSkills / prices は省略可)
 n225.txt  : 1行に「コード|現値|前日比|騰落率」。日経225の全銘柄
 
-quotes.items の銘柄・並び・名前と、過去の skills は変更しない。
+quotes.items の銘柄・並び・名前と、過去の skills / aiSkills は変更しない。
 今日の値がない銘柄、計算が合わない銘柄は「取得できず」(null)にする。
 """
 import argparse, json, pathlib, re, sys
@@ -64,18 +65,26 @@ def main():
     d["targetMin"] = d.get("targetMin", 45)
 
     # スキル: 過去分は残し、今日の1件だけ置き換え/追加
-    skills = d["skills"]
-    for s in t.get("extraSkills", []):
-        if not any(x["date"] == s["date"] and x["title"] == s["title"] for x in skills):
-            skills.append(s)
-    if t.get("skill"):
-        if t["skill"]["date"] != t["date"]:
-            sys.exit("skill.date が今日ではありません")
-        same = [i for i, x in enumerate(skills) if x["date"] == t["date"]]
-        if same:
-            skills[same[-1]] = t["skill"]
-        else:
-            skills.append(t["skill"])
+    def merge(key, one, extra, name):
+        skills = d.setdefault(key, [])
+        for s in extra or []:
+            if not any(x["date"] == s["date"] and x["title"] == s["title"] for x in skills):
+                skills.append(s)
+        if one:
+            if one["date"] != t["date"]:
+                sys.exit(name + ".date が今日ではありません")
+            same = [i for i, x in enumerate(skills) if x["date"] == t["date"]]
+            if same:
+                skills[same[-1]] = one
+            else:
+                skills.append(one)
+        return skills
+
+    skills = merge("skills", t.get("skill"), t.get("extraSkills"), "skill")
+    ai = t.get("aiSkill")
+    if ai and ai.get("category") not in {c["id"] for c in d["aiSkillCategories"]}:
+        sys.exit("aiSkill.category が不正: " + str(ai.get("category")))
+    ai_skills = merge("aiSkills", ai, t.get("extraAiSkills"), "aiSkill")
 
     # 株価
     q = d["quotes"]
@@ -117,7 +126,7 @@ def main():
         pathlib.Path(a.page).write_text(html, encoding="utf-8")
 
     ok = sum(x["price"] is not None for x in q["items"])
-    print(f"記事 {len(d['items'])} / スキル {len(skills)} / 株価 {ok}/{len(q['items'])}")
+    print(f"記事 {len(d['items'])} / スキル {len(skills)} / AIスキル {len(ai_skills)} / 株価 {ok}/{len(q['items'])}")
     for w in warn[:40]:
         print("注意:", w)
     if len(warn) > 40:
