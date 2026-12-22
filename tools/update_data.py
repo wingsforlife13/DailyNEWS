@@ -1,14 +1,16 @@
 #!/usr/bin/env python3
 """news.json を今日の内容に更新し、Claudeアーティファクト用のHTMLも書き出す。
 
-  python3 -I tools/update_data.py --today today.json [--n225 n225.txt] [--page page.html]
+  python3 -I tools/update_data.py --today today.json [--prices prices.json] [--n225 n225.txt] [--page page.html]
 
 today.json: {"date","updatedAt","brief","items":[...],"skill":{...},"extraSkills":[...],
              "aiSkill":{...},"extraAiSkills":[...],
              "terms":[{"term","aliases":[...],"category","desc","why"}],"extraTerms":[...],
              "asOf":"12/18(金)","prices":{"id":["価格","前日比","前日比%"]}}
              (skill / extraSkills / aiSkill / extraAiSkills / terms / extraTerms / prices は省略可)
-n225.txt  : 1行に「コード|現値|前日比|騰落率」。日経225の全銘柄
+prices.json: GitHub Actions(tools/fetch_prices.py)が毎朝保存する全銘柄の終値。これを最優先で使い、
+             日本株の基準日(asOf)もここから決める。古いファイルや、基準日がそろわない銘柄は使わない
+n225.txt  : (予備)1行に「コード|現値|前日比|騰落率」。日経225の全銘柄
 
 quotes.items の銘柄・並び・名前と、過去の skills / aiSkills / terms は変更しない。
 終値の履歴(quotes.hist、チャート用)には、今日の値を自動で1日分足す。
@@ -93,9 +95,40 @@ def add_history(q, today, as_of, warn, keep=260):
     return len(dates)
 
 
+def load_prices(path, items, run, warn):
+    """prices.json から {id: [価格, 前日比, 騰落率]} と日本株の基準日を返す。使えないときは ({}, None)"""
+    try:
+        p = json.loads(pathlib.Path(path).read_text(encoding="utf-8"))
+        made = datetime.datetime.fromisoformat(p["generatedAt"])
+    except (OSError, ValueError, KeyError) as e:
+        warn.append(f"prices.json を読めないため使わず: {e}")
+        return {}, None
+    if made.astimezone(datetime.timezone(datetime.timedelta(hours=9))).date().isoformat() != run:
+        warn.append(f"prices.json が今日のものではないため使わず: {p['generatedAt']}")
+        return {}, None
+    kind = {x["id"]: "fx" if x["id"] == "usdjpy" else "jp" if x["group"] == "jp" or x["id"] in ("n225", "topix") else "us"
+            for x in items}
+    got = {k: v for k, v in p["items"].items() if k in kind}
+    out, jp_day = {}, None
+    for m in ("jp", "us", "fx"):
+        days = [v["date"] for k, v in got.items() if kind[k] == m]
+        if not days:
+            continue
+        day = max(set(days), key=days.count)  # その市場の大半の銘柄の取引日
+        if (datetime.date.fromisoformat(run) - datetime.date.fromisoformat(day)).days > 7:
+            warn.append(f"{m} の株価の日付が古いため使わず: {day}")
+            continue
+        jp_day = day if m == "jp" else jp_day
+        for k, v in got.items():
+            if kind[k] == m and v["date"] == day:
+                out[k] = [v["price"], v["chg"], v["pct"]]
+    return out, jp_day
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--today", required=True)
+    ap.add_argument("--prices")
     ap.add_argument("--n225")
     ap.add_argument("--page")
     a = ap.parse_args()
@@ -175,6 +208,17 @@ def main():
                 new[by_code[f[0]]["id"]] = f[1:]
             else:
                 warn.append("一覧にないコード(日経225の入れ替えの可能性): " + f[0])
+    if a.prices:
+        got, jp_day = load_prices(a.prices, q["items"], t["date"], warn)
+        if jp_day:
+            j = datetime.date.fromisoformat(jp_day)
+            as_of = f"{j.month}/{j.day}({'月火水木金土日'[j.weekday()]})"
+            if t.get("asOf") != as_of:  # 基準日が違う手入力の日本の値は混ぜない
+                if "topix" in new:
+                    warn.append(f"TOPIX: 基準日が {as_of} と違うため使わず")
+                new = {k: v for k, v in new.items() if by_id[k]["group"] != "jp" and k not in ("n225", "topix")}
+                t["asOf"] = as_of
+        new.update(got)
     for x in q["items"]:
         v = [norm(y) for y in new.get(x["id"], ["", "", ""])]
         why = check(*v) if v[0] else "値なし"
