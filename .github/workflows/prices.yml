@@ -1,0 +1,29 @@
+name: prices
+# 毎朝、全銘柄の終値を取って prices.json に保存する(6:37 と、予備で 7:07 日本時間)
+on:
+  schedule:
+    - cron: "37 21 * * *"
+    - cron: "7 22 * * *"
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [tools/fetch_prices.py, .github/workflows/prices.yml]
+permissions:
+  contents: write
+concurrency: prices
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 tools/fetch_prices.py
+      - name: save
+        run: |
+          git add prices.json
+          git diff --cached --quiet && exit 0
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "prices: $(TZ=Asia/Tokyo date +%F)"
+          git pull --rebase origin main
+          git push origin HEAD:main
