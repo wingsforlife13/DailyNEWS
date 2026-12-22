@@ -12,7 +12,7 @@ import datetime, json, pathlib, sys, time, urllib.parse, urllib.request
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 INDEX = {"n225": ["^N225"], "topix": ["^TOPX", "^TPX", "998405.T"], "dji": ["^DJI"], "spx": ["^GSPC"],
-         "ixic": ["^IXIC"], "sox": ["^SOX"], "usdjpy": ["JPY=X"]}
+         "ixic": ["^IXIC"], "usdjpy": ["JPY=X"]}
 HOSTS = ["query1.finance.yahoo.com", "query2.finance.yahoo.com"]
 
 
